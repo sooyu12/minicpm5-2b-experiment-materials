@@ -71,58 +71,50 @@
 % =====================================================================
 \section{背景与选题}
 
-大语言模型的本地推理是一个典型的系统性能问题。自回归解码每生成一个 token，都要把全部权重从显存读一遍；对于 2.5B 参数的 MiniCPM5-2B，bf16 权重约 5.03 GB，而 RTX 4060 Laptop 只有约 256 GB/s 的显存带宽与 8 GB 显存。按 Roofline 模型，单流解码的算术强度只有约 1 FLOP/Byte，深陷访存受限区；同时，显存容量限制了可容纳的上下文长度与并发度，推理框架的算子发射、注意力实现与 KV cache 管理也直接影响端到端性能。
+我这次做的是题目（一）AI 推理与搜索里的 MiniCPM。大模型在本地跑起来以后，我注意到一个现象：模型参数明明不大，但生成速度受显存带宽的限制很明显。自回归解码每生成一个 token 都要把全部权重从显存读一遍，MiniCPM5-2B 有 25 亿参数，bf16 权重约 5.03 GB，而我这台笔记本的 RTX 4060 Laptop 显存带宽按规格大约只有 256 GB/s，显存一共 8 GB。按课上的 Roofline 方法粗算一下，单流解码每 token 的计算量大约是 $2N \approx 5.03$ GFLOP，算术强度只有 1 FLOP/Byte 左右，离拐点（二十多个 TFLOPS 除以 256 GB/s）差得很远，所以 decode 阶段应该主要卡在显存带宽上。另一方面，8 GB 显存也决定了能放多长的上下文、能同时跑几个请求，KV cache 的大小和推理框架的开销都会直接影响体会到的速度。
 
-本项目选题为题目（一）AI 推理与搜索中的 \textbf{MiniCPM}：在单台笔记本（Intel i9-14900HX、32 GB 内存、NVIDIA RTX 4060 Laptop 8 GB、Windows 11）上，以 \texttt{openbmb/MiniCPM5-2B} 为对象，围绕题目要求的\textbf{量化、KV cache、batching} 三个方向做推理优化，并以官方 Hugging Face Transformers bf16 推理为基线，统一测法比较吞吐、延迟、显存与困惑度（PPL）。选择该题的原因：
+选 MiniCPM 主要是三个考虑。第一，MiniCPM5-2B 是标准 Llama 结构（42 层，16 个 Q 头和 2 个 KV 头的 GQA，131K 上下文），Apache-2.0 许可，官方除了 bf16 权重还直接提供了 GGUF 量化文件（F16/Q8\_0/Q4\_K\_M），llama.cpp 等工具都能直接跑，做量化、KV cache、batching 的对照比较方便。第二，8 GB 显存跑 bf16 刚好够用又有点紧，正好能看出显存和带宽的约束。第三，这个题和课程里的 Roofline、存储层次、CPI 这些概念对得上，可以从“每个 token 要搬多少字节、算多少 FLOP、瓶颈在哪”去解释结果。
 
-\begin{enumerate}
-  \item MiniCPM5-2B 是 2.5B 稠密模型（42 层、16 个 Q 头 / 2 个 KV 头的 GQA、131K 上下文），标准 Llama 架构、Apache-2.0 许可，官方同时提供 GGUF 量化权重与完善的本地推理生态，适合做可控、可复现的量化对比；
-  \item 8 GB 显存刚好能装下 bf16 权重与较长上下文，又足以暴露出显存/带宽约束，量化、KV 量化与批处理的收益都能量化；
-  \item 该题与课程中的 Roofline、存储层次、CPI 等模型高度契合，可以从“每 token 搬多少字节、需要多少计算、瓶颈在哪”出发解释每一项优化。
-\end{enumerate}
-
-\textbf{基础版与进阶版的范围界定。}
+我把工作分成两个范围：
 \begin{itemize}
-  \item \textbf{基础版}：统一的基准测试框架（冻结 prompt 集、固定生成参数、预热与重复、原始数据落盘）；官方 HF Transformers bf16 基线；llama.cpp CUDA 下 F16 / Q8\_0 / Q4\_K\_M 权重对照；WikiText-2 困惑度（PPL）对照。
-  \item \textbf{进阶版}：KV cache 量化（q8\_0 / q4\_0）在长上下文（8K / 16K prompt、32K 上下文池）下的显存与性能；llama-server 连续批处理（并发 1/2/4/8/16）吞吐扩展与延迟；FlashAttention 开关对照；Roofline / 有效带宽定量分析；基线 kernel launch 开销剖析。
+  \item 基础版：搭一套统一测法的基准框架（固定 prompt、固定生成长度、预热和重复次数、原始数据落盘）；测官方 HF Transformers bf16 基线；用 llama.cpp CUDA 对比 F16 / Q8\_0 / Q4\_K\_M（F16 作为不量化的引擎对照）；用 WikiText-2 的 PPL 检查质量。
+  \item 进阶版：KV cache 量化（q8\_0 / q4\_0）在长上下文下的显存、速度和 PPL；llama-server 连续批处理（并发 1/2/4/8/16）的吞吐和延迟；FlashAttention 开关对照；用 Roofline 和有效带宽解释各配置的差距；拆解 HF 基线慢在哪。
 \end{itemize}
 
 % =====================================================================
 \section{方法与系统结构}
 
-\textbf{基线系统（\texttt{HF-bfloat16}）。}严格按照 MiniCPM5-2B 模型卡 quickstart：以 bf16 加载官方权重（revision \texttt{d51d4c66…}），默认 SDPA 注意力、fp16 KV cache、batch = 1（\texttt{use\_kernels=False} 关闭 transformers 5.x 额外的 hub kernels，保持纯 PyTorch 参考实现）。计时采用手工贪心循环：prefill 一次前向得到首个 token，随后 255 步单 token 前向复用 \texttt{cache}，每段前后调用 \texttt{torch.cuda.synchronize()} 并用 \texttt{perf\_counter} 计时；显存同时记录 \texttt{torch.cuda.max\_memory\_allocated} 与 pynvml 采样峰值。
+\textbf{基线系统}严格按 MiniCPM5-2B 模型卡的 quickstart 来：用 bf16 加载官方权重（revision d51d4c66…），默认 SDPA 注意力、fp16 KV cache、batch 为 1。transformers 5.27 默认会去 HF Hub 拉额外的 hub kernels（需要 triton，Windows 上没装），我设了 \texttt{use\_kernels=False}，让它走纯 PyTorch 的实现。为了把 prefill 和 decode 分开计时，我没有直接用 \texttt{generate}，而是自己写了贪心循环：先做一次 prefill 拿到第一个 token，再每次输入 1 个 token 并把上一步输出的 \texttt{cache} 传回去（transformers 5.x 里缓存接口从 \texttt{past\_key\_values} 改成了 \texttt{cache=}，第一次跑的时候我用旧接口，每个 token 都在重算全序列，后来查了才改过来）。每段时间前后都做 \texttt{torch.cuda.synchronize()} 再读 \texttt{perf\_counter}，显存则同时记录 torch 的峰值分配和 pynvml 采到的整卡占用。
 
-\textbf{优化系统（llama.cpp）。}使用官方预编译 llama.cpp build \texttt{b13562}（Windows x64，CUDA 12.4 运行时 + cudart 12.4）与官方 GGUF 量化权重（Q8\_0、Q4\_K\_M，F16 作对照）。优化杠杆如下：
-
+\textbf{优化系统}用的是官方预编译的 llama.cpp build b13562（Windows x64，CUDA 12.4 运行时 + cudart 12.4）和官方 GGUF 权重。主要动了四个地方：
 \begin{enumerate}
-  \item \textbf{权重后训练量化}：GGUF Q8\_0（2.68 GB）与 Q4\_K\_M（1.56 GB）相对 F16（5.04 GB）把每 token 的权重读取字节降为 53\% / 31\%；
-  \item \textbf{内核与引擎优化}：llama.cpp 融合算子 + CUDA 后端 + FlashAttention（\texttt{-fa on}），并用 \texttt{llama-bench} 做 kernel 级 pp/tg 对照；
-  \item \textbf{KV cache 量化}：\texttt{-ctk/-ctv q8\_0 | q4\_0}，每 token KV 占用由 43{,}008 B（fp16）降至约 22{,}848 B / 12{,}096 B；
-  \item \textbf{连续批处理}：\texttt{llama-server --parallel N}（16 个 slot），并发 1/2/4/8/16 个请求，权重读取被多请求分摊。
+  \item 权重换成 GGUF 量化文件：Q8\_0（2.68 GB）和 Q4\_K\_M（1.56 GB），相对 F16（5.04 GB）把每 token 要读的权重字节降到 53\% 和 31\%；
+  \item 引擎本身：llama.cpp 的融合算子和 FlashAttention（\texttt{-fa on}），另外用 \texttt{llama-bench} 单独测了 kernel 级的 prefill/decode；
+  \item KV cache 量化：\texttt{-ctk/-ctv} 选 q8\_0 或 q4\_0。MiniCPM5-2B 每 token 的 KV 字节数是 $2 \times 42 \times 2 \times 128 \times$ 每元素字节，fp16 下正好 43{,}008 B（42 KiB），换成 q8\_0 / q4\_0 大约降到 22.8 KB / 12.1 KB；
+  \item 批处理：用 llama-server 的 \texttt{--parallel} 开 16 个 slot，同时发 1/2/4/8/16 个请求。
 \end{enumerate}
 
-\textbf{KV 与访存模型。}KV 每 token 字节数 $= 2 \times 42\text{ 层} \times 2\text{ KV 头} \times 128 \times \text{每元素字节}$，即 fp16 下 43{,}008 B（42 KiB）/token。单流 decode 的算术强度约 $2N/(W_{\text{bytes}} + \text{KV}_{\text{read}})$，在三种权重格式下约为 1.0 / 1.8 / 3.0 FLOP/Byte（p2048），都远低于 Roofline 拐点，因此 decode 的理论上界 $=$ 显存带宽 $/$ 每 token 字节数；prefill 的算术强度随 prompt 长度线性增长（512 token 时约 512 FLOP/Byte），转为计算受限。完整推导见核心仓库 \texttt{docs/ROOFLINE.md}。
+关于 KV 和访存的计算写在核心仓库的 \texttt{docs/ROOFLINE.md} 里，这里不重复推了。简单说，decode 每 token 的字节数近似等于权重字节加读一遍当前上下文的 KV，token 速率的上限就是带宽除以这个字节数；prefill 的计算量随 prompt 长度线性增长，算术强度很快超过拐点，属于计算受限。
 
-\textbf{系统结构图与数据流}见图 1（\texttt{core/scripts/09\_make\_system\_diagram.py} 生成）。
+\textbf{数据流}见图 1：冻结好的输入分别喂给 HF 基线和 llama.cpp 的各个配置，另外用同一份 WikiText-2 文本做 PPL 评测；所有结果都写成原始 JSON（放在资料仓库的 \texttt{results/raw/} 下，带软件版本、模型 revision、prompt 哈希、命令和逐次原始数值），最后由 \texttt{08\_analyze.py} 读这些 JSON 生成表格和图。
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.98\linewidth]{../core/results/figures/fig_system.png}
-\caption*{图 1　系统结构与数据流：冻结输入 → HF 基线 / llama.cpp 优化路径 → 质量评测 → 原始 JSON → 分析图表}
+\caption*{图 1　系统结构与数据流}
 \end{figure}
 
 \begin{itemize}
-  \item \textbf{输入}：从 WikiText-2 raw test 截取的冻结 prompt（目标 token 数 128 / 512 / 2048 / 4096；长上下文 8192 / 16384 仅用于 llama.cpp），文本与哈希冻结在核心仓库 \texttt{data/prompts/prompts.json}；
-  \item \textbf{生成}：贪心解码（temperature $=0$），固定输出 256 token（\texttt{ignore\_eos} / \texttt{min\_new\_tokens}），避免提前结束影响统计；
-  \item \textbf{计时}：HF 侧在进程内用 CUDA 同步分段计时；llama.cpp 侧通过 \texttt{/v1/completions} 流式接口测客户端 TTFT / decode / E2E，并与服务端 \texttt{timings} 交叉验证（实测两侧 decode 速率相差 $<0.5\%$）；用 pynvml 以 50 ms 间隔采样显存/占用率/时钟/温度/功耗；
-  \item \textbf{质量}：WikiText-2 raw test 的 2048-token 非重叠窗口 $\times$ 64（输入 131{,}072 token）；采用与 \texttt{llama-perplexity} 完全相同的口径——每窗口首 token 替换为 BOS，只对后半段（位置 1025--2047，共 1023 个 token）计分，合计 65{,}472 个被评 token；
-  \item \textbf{数据落盘}：所有原始结果写入资料仓库 \texttt{results/raw/*.json}（软件版本、模型 revision、prompt 哈希、命令、逐次原始数值、失败记录），由 \texttt{08\_analyze.py} 生成全部表与图。
+  \item 输入：从 WikiText-2 的 raw test 里截出来的固定文本，prompt 长度 128 / 512 / 2048 / 4096 token（长上下文 8192 / 16384 只用于 llama.cpp）。每条 prompt 的文本和 token 数都冻结在核心仓库的 \texttt{data/prompts/prompts.json}，哈希写进每份结果文件。
+  \item 生成：贪心解码（temperature 为 0），固定生成 256 个 token（HF 侧用 \texttt{min\_new\_tokens=max\_new\_tokens}，llama.cpp 侧用 \texttt{ignore\_eos}），这样不会因为有的配置提前遇到 EOS 而影响统计。
+  \item 计时：HF 在进程内用 CUDA 同步分段计时；llama.cpp 则通过 \texttt{/v1/completions} 的流式返回在客户端记 TTFT 和每个 token 的到达时刻，同时把服务端返回的 \texttt{timings} 也存下来，两边对过，decode 速率差别在 0.5\% 以内。GPU 状态用 pynvml 每 50 ms 采一次（显存、利用率、时钟、温度、功耗）。
+  \item 质量：用 WikiText-2 raw test 前 64 个 2048-token 窗口，按和 \texttt{llama-perplexity} 一样的口径算 PPL（见下一节说明）。
 \end{itemize}
 
 % =====================================================================
 \section{实验设置}
 
-\textbf{硬件与软件环境}见表 1（均为本机实测）。
+\textbf{硬件和软件环境}见表 1，都是在这台笔记本上实测的。
 
 \begin{table}[H]
 \centering
@@ -143,7 +135,7 @@ GPU & NVIDIA GeForce RTX 4060 Laptop GPU，8 GB（8187 MiB），驱动 617.71（
 \end{tabular}
 \end{table}
 
-\textbf{模型、数据来源与许可}见表 2。权重下载后均核对官方 SHA256；prompt 集与评测语料的 SHA256 记录在每份 raw JSON 的 meta 中。
+\textbf{模型和数据的来源}见表 2。所有权重下载后都用官方给出的 SHA256 校验过，prompt 和评测文本的哈希也记录在每份原始 JSON 里。
 
 \begin{table}[H]
 \centering
@@ -161,15 +153,9 @@ GGUF 量化权重 & \texttt{openbmb/MiniCPM5-2B-GGUF}，commit \texttt{8ad02b78�
 \end{tabular}
 \end{table}
 
-\textbf{测法与口径。}
-\begin{itemize}
-  \item TTFT：请求发出到第一个生成 token 到达客户端；
-  \item prefill 吞吐：prompt token 数 / prefill 耗时（HF 直接计时；llama.cpp 取服务端 \texttt{timings}，并与客户端 TTFT 对照）；
-  \item decode 吞吐：$(\text{输出 token 数}-1)/(\text{末 token 时刻}-\text{首 token 时刻})$；服务端 \texttt{predicted\_per\_second} 作交叉校验；
-  \item 峰值显存：pynvml 50 ms 采样的 GPU 占用峰值，以及相对空闲基线（执行前 1 s 采样中位数）的增量；HF 另报 torch 峰值分配；
-  \item 批处理聚合吞吐 $=$ 并发请求输出 token 总数 / makespan；
-  \item 统计：每配置预热 1--2 次后正式测量 5 次（长上下文 / 批处理为 3 次），报中位数与 [min, max] 及 CV；失败/OOM 记录进 \texttt{failures}，不静默丢弃。
-\end{itemize}
+\textbf{测法和口径。}指标定义尽量简单明确：TTFT 是从发请求到收到第一个生成 token 的时间；prefill 吞吐是 prompt token 数除以 prefill 时间（llama.cpp 取服务端 \texttt{timings}，并和客户端 TTFT 对照）；decode 吞吐是（输出 token 数 $-1$）除以首末 token 的时间差，同样用服务端 \texttt{timings} 里的 \texttt{predicted\_per\_second} 交叉检查；峰值显存取 pynvml 采样到的最大占用，以及它相对空闲时（开始前 1 秒采样的中位数）的增量，HF 还另外记录 torch 的峰值分配。每个配置先预热 1--2 次丢掉，再正式测 5 次（长上下文和批处理测 3 次），报中位数和 [min, max]，也算了变异系数（CV）。出错的或者 OOM 的也写进结果文件的 \texttt{failures} 字段，没有删掉。
+
+\textbf{PPL 的口径。}这一步中间走了点弯路：一开始我在 HF 侧对每个 2048-token 窗口的全部 2047 个 token 计分，算出来是 13.29；但 llama.cpp 的 \texttt{llama-perplexity} 算出来 Q8\_0 是 11.37，比 HF 还低。我去翻了 llama.cpp 的源码（\texttt{tools/\allowbreak perplexity/\allowbreak perplexity.cpp}），发现它只对每个窗口的后半段计分（位置 1025--2047 共 1023 个 token，保证每个被评 token 至少有 1024 token 的上下文），而且会把窗口第一个 token 替换成 BOS。为了口径一致，我把 HF 侧的 PPL 改成同样的算法（LM head 分块计算以省显存），另外还排查过评测文本的换行符是否被 Windows 改成 CRLF、导致两边分词不一致，最后把语料按 LF 写、确认两边 token 序列逐个相同。下文的 PPL 都是这个统一口径下的数字。
 
 \textbf{配置矩阵}见表 3。
 
@@ -197,9 +183,9 @@ GGUF 量化权重 & \texttt{openbmb/MiniCPM5-2B-GGUF}，commit \texttt{8ad02b78�
 % =====================================================================
 \section{结果与分析}
 
-\subsection{单流吞吐、延迟与显存}
+\subsection{单流吞吐、延迟和显存}
 
-表 4、表 5 给出单流（batch $=1$，贪心解码，固定输出 256 token，5 次中位数）的 decode 吞吐、TTFT 与 prefill 吞吐；表 6 为显存。图 2、图 3、图 4 分别为 decode 吞吐、TTFT 随 prompt 长度变化与峰值显存。
+单流结果（batch $=1$、贪心、固定输出 256 token、5 次中位数）见表 4、表 5 和表 6，图 2 到图 4 画的是对应的吞吐、TTFT 和显存。
 
 \begin{table}[H]
 \centering
@@ -260,28 +246,28 @@ llama.cpp Q4\_K\_M & 1.56 GB & — & 3379--3381 & 1841--1843 \\
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.88\linewidth]{../core/results/figures/fig_ttft.png}
-\caption*{图 3　TTFT 随 prompt 长度的变化（横轴对数刻度）}
+\caption*{图 3　TTFT 随 prompt 长度的变化（横轴为对数刻度）}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.88\linewidth]{../core/results/figures/fig_memory.png}
-\caption*{图 4　p2048 的峰值显存（HF 为 torch 峰值分配；llama.cpp 为相对空闲增量）}
+\caption*{图 4　p2048 的峰值显存（HF 为 torch 峰值分配；llama.cpp 为相对空闲的增量）}
 \end{figure}
 
-\textbf{主要观察：}
-\begin{enumerate}
-  \item \textbf{量化的 decode 收益与权重字节数方向一致。}HF bf16 基线 decode 为 25.4 / 27.1 / 21.8 tok/s（p128 / p512 / p2048）。llama.cpp Q8\_0 为 83.7 / 84.6 / 81.0 / 76.8 tok/s（p128 / p512 / p2048 / p4096），相对基线 3.12--3.71$\times$；Q4\_K\_M 为 130.4 / 128.8 / 121.3 / 110.8 tok/s，相对基线 4.75--5.56$\times$。权重从 5.03 GB $\rightarrow$ 2.68 GB $\rightarrow$ 1.56 GB（53\% / 31\%），decode 吞吐随权重字节减少而上升，与“decode 每 token 需把全部权重读一遍、受显存带宽限制”的模型一致（见 4.4）。但 Q4\_K\_M 的字节数只有 Q8\_0 的 58\%，decode 吞吐仅高约 50\%（121.3 vs 81.0），低于字节数反比（1.72$\times$），说明 Q4\_K\_M 的反量化/kernel 开销吃掉了部分带宽收益。
-  \item \textbf{F16 对照把“引擎收益”与“量化收益”分开。}llama.cpp F16（不量化）decode 为 48.34 / 48.26 / 47.30 / 46.01 tok/s，相对 HF bf16 基线（p128 / p512 / p2048）为 1.90 / 1.78 / 2.17$\times$——这部分是\textbf{纯引擎收益}（融合 kernel、CUDA Graph、远少于 HF eager 的 kernel launch，见 4.5）；在此基础上 Q8\_0 把权重字节降为 53\%，decode 再提升 1.73 / 1.75 / 1.71$\times$；Q4\_K\_M 权重降到 31\%，相对 Q8\_0 再提升 1.56 / 1.52 / 1.50$\times$。即“HF $\rightarrow$ F16（引擎）$\rightarrow$ Q8\_0 $\rightarrow$ Q4\_K\_M（量化）”的逐级拆解与理论预期一致。
-  \item \textbf{TTFT 的收益主要在长 prompt，来自 prefill 效率而非量化。}p128 时 HF 的 TTFT 为 50.0 ms，与 Q8\_0 的 53.9 ms 相当（固定开销主导）；p512 时 127.9 ms vs 89.4 ms（1.43$\times$）；p2048 时 1085.8 ms vs 303.4 ms（3.58$\times$）、Q4\_K\_M 318.4 ms（3.41$\times$）；p4096 时 Q8\_0 为 665.1 ms。prefill 吞吐在 p2048 上从 HF 的 1886 tok/s 提升到 Q8\_0 的 7080 tok/s、Q4\_K\_M 的 6651 tok/s。prefill 属于计算受限区（4.4），量化并不改变 FLOPs，收益来自 llama.cpp 的高效 GEMM/融合内核与 FlashAttention（4.3 的 FA 对照：关掉 FA 后 Q8\_0 的 p2048/p4096 TTFT 从 303/665 ms 升至 471/1280 ms）。
-  \item \textbf{显存。}HF bf16 权重 5.03 GB，torch 峰值分配 4834--5586 MiB（p128$\rightarrow$p2048），nvidia-smi 观测的总占用峰值 6283--7124 MiB（含 CUDA 上下文与桌面）。llama.cpp Q8\_0 相对空闲的峰值增量 2863--2967 MiB，约等于权重 2.68 GB（2556 MiB）$+$ 为 \texttt{-c 8192} 预留的 fp16 KV cache（336 MiB）；Q4\_K\_M 为 1841--1843 MiB（$\approx$ 1489 MiB 权重 $+$ 336 MiB KV）。相对 bf16 基线，Q8\_0 / Q4\_K\_M 的推理显存降低约 42\% / 61\%，在 8 GB 卡上为更长上下文或更大并发留出了余量。
-  \item \textbf{HF 基线的 p4096 不纳入：}8 GB 卡上 p4096 的峰值占用超过 8 GB，触发共享内存分页，TTFT 达到数十秒且波动大（原始失败/异常记录保留在资料仓库），因此 HF 基线只报告到 p2048；p4096 仅由 llama.cpp 测量。
-  \item \textbf{稳定性。}干净重跑后各配置的重复测量 CV 基本在 2--5\%（p128 decode 约 5\%）；长上下文 p16384 的 TTFT 出现过 1 次 7.36 s 的离群（中位 4.14 s），原始数据全部保留。
-\end{enumerate}
+先看 decode 吞吐。HF bf16 基线在 p128 / p512 / p2048 上是 25.38 / 27.10 / 21.83 tok/s。换成 llama.cpp 之后，同权重的 F16 是 48.34 / 48.26 / 47.30 / 46.01 tok/s（相对基线 1.90 / 1.78 / 2.17 倍），Q8\_0 是 83.71 / 84.57 / 80.97 / 76.84（3.30 / 3.12 / 3.71 倍），Q4\_K\_M 是 130.39 / 128.84 / 121.28 / 110.77（5.14 / 4.75 / 5.56 倍）。从权重文件大小看，5.03 GB 到 2.68 GB 再到 1.56 GB，每 token 要读的字节差不多减半、再减半，吞吐也基本按这个方向涨，这和 decode 受显存带宽限制的判断对得上。不过 Q4\_K\_M 的字节数只有 Q8\_0 的 58\%，吞吐却只高了约 50\%（121.3 对 81.0），比字节数的 1.72 倍反比要低，我猜是 Q4\_K\_M 的反量化指令和 kernel 比 Q8\_0 复杂，吃掉了一部分带宽收益（后面 4.4 的有效带宽也印证了这一点）。
 
-\subsection{量化与 KV 量化的质量代价（WikiText-2 PPL）}
+F16 这一行是我特意加的对照，用来把引擎的贡献和量化的贡献分开。HF 换到 llama.cpp F16、不量化，decode 已经有 1.78--2.17 倍的提升；再往 Q8\_0 和 Q4\_K\_M 走，量化分别又带来 1.7 倍左右和 1.5 倍左右的提升。所以加速大概是一半来自框架/引擎的切换，一半来自量化。
 
-PPL 使用与 \texttt{llama-perplexity} 完全一致的口径（64 个 2048-token 窗口，后半段 1023 token/窗口计分，共 65{,}472 个 token；首 token 替换为 BOS）。HF 侧用同一口径重新计算（分块 LM head 省显存）；已验证 HF 与 GGUF 分词器对同一 LF 文本的 token 序列逐 token 一致。
+TTFT 的情况和 decode 不太一样。p128 时 HF 是 50.0 ms，和 Q8\_0 的 53.9 ms 差不多（短 prompt 下主要是固定开销）；但 prompt 一长差距就出来了，p512 是 127.9 ms 对 89.4 ms（1.43 倍），p2048 是 1085.8 ms 对 303.4 ms（3.58 倍，Q4\_K\_M 318.4 ms），p4096 时 Q8\_0 只要 665.1 ms。prefill 吞吐 p2048 从 HF 的 1886 tok/s 提到 Q8\_0 的 7080 tok/s。prefill 是计算受限的，量化并没有减少计算量，我觉得这部分提升主要还是来自 llama.cpp 更高效的 GEMM 和 FlashAttention（4.3 节关掉 FA 之后 TTFT 明显变慢，可以佐证）。
+
+显存方面，HF 的 bf16 权重 5.03 GB，torch 峰值分配 4834--5586 MiB，整卡（含桌面和 CUDA 上下文）峰值 6.3--7.1 GB，p2048 时已经占了 8 GB 的八成多。llama.cpp 这边相对空闲的峰值增量是：F16 4740--4819 MiB，Q8\_0 2863--2967 MiB，Q4\_K\_M 1841--1843 MiB。拿 Q8\_0 算一下，权重 2.68 GB 是 2556 MiB，加上为 \texttt{-c 8192} 预留的 fp16 KV cache 336 MiB，正好约 2892 MiB，和实测的 2863 很接近；Q4\_K\_M 是 1489 $+$ 336 $\approx$ 1825 MiB，也和 1843 对得上。也就是说 Q8\_0 / Q4\_K\_M 相对 bf16 把推理显存压低了约 42\% / 61\%，在 8 GB 卡上给长上下文或者更多并发留出了空间。
+
+关于 HF 的 p4096：第一次试的时候峰值占用到了 8119 MiB，几乎顶满 8 GB，TTFT 变成几十秒而且波动很大，我判断是显存不够开始用共享内存换页了，所以正式对比里 HF 只跑到 p2048，p4096 只用 llama.cpp 测。另外还有个小插曲：第一次完整跑 HF 基线的时候我同时在后台下载 F16 的模型文件，结果跑出来的 CV 有 10--16\%，明显不正常；等下载完、关掉其他任务后重跑，CV 才回到 2--5\%。所以表里的基线是重跑后的干净数据。长上下文 p16384 的 TTFT 也有一次 7.36 s 的离群值（中位数 4.14 s），原始数据我都留着没删。
+
+\subsection{困惑度（PPL）}
+
+表 7 和图 5 是在统一口径（和 llama-perplexity 一样的后半窗计分，64 个窗口共 65{,}472 个 token）下的结果。
 
 \begin{table}[H]
 \centering
@@ -307,13 +293,11 @@ llama.cpp Q8\_0 + KV q4\_0 & 11.5469 & $+0.95\%$（相对 Q8\_0 f16 KV：$+1.58\
 \caption*{图 5　WikiText-2 困惑度对比（虚线为 HF bf16 基线）}
 \end{figure}
 
-\begin{itemize}
-  \item F16 对照的 PPL 为 11.3578（相对 HF $-0.70\%$），Q8\_0 为 11.3669（相对 HF $-0.62\%$，相对 F16 仅 $+0.08\%$）——两者与 HF bf16（11.438）的差异都在 0.7\% 以内（略低可视为数值实现/注意力后端差异范围），可认为\textbf{质量基本无损}；
-  \item Q4\_K\_M 的 PPL 升高 3.87\%（11.881），是其 5.56$\times$ decode 加速的代价；对显存/吞吐优先场景可接受，对质量敏感场景应选 Q8\_0；
-  \item KV cache 量化：q8\_0 的 PPL 变化 $+0.002\%$（可忽略），q4\_0 升高 1.58\%。相对 32K 上下文节省的 617 / 932 MiB 显存（4.6），\textbf{KV q8\_0 几乎是“免费”的显存优化}，KV q4\_0 则是小幅质量代价换取更大显存节省。
-\end{itemize}
+F16 和 Q8\_0 的 PPL 分别是 11.3578 和 11.3669，和 HF bf16 的 11.4382 相比差了不到 0.7\%（甚至略低一点，我觉得这个量级更像是数值精度和注意力实现不同带来的差别），可以认为 Q8\_0 基本没有损失质量。Q4\_K\_M 是 11.8809，比基线高了 3.87\%，这是换 5 倍多吞吐要付出的代价，对显存和速度优先的场景可以接受，对质量比较敏感的话还是用 Q8\_0 更稳。KV cache 量化这边，q8\_0 的 PPL 是 11.3671，和 f16 KV 的 11.3669 只差 0.002\%，基本可以忽略；q4\_0 是 11.5469，涨了约 1.6\%，换来 32K 上下文下多省 0.3 GB 左右的显存（相对 q8\_0），要不要用就看场景了。
 
 \subsection{FlashAttention 对照}
+
+表 8 和图 6 是 Q8\_0 权重、ctx 8192 下打开和关闭 FlashAttention 的对比。
 
 \begin{table}[H]
 \centering
@@ -336,13 +320,13 @@ FA 收益 & $\sim$1.0$\times$ / $+3.6\%$ & 1.55$\times$ / $+5.8\%$ & 1.92$\times
 \caption*{图 6　FlashAttention 开/关对 TTFT 与 decode 吞吐的影响（Q8\_0，ctx 8192）}
 \end{figure}
 
-FlashAttention 对短 prompt（p512）的 TTFT 影响小（固定启动开销占主导），但随 prompt 变长收益迅速放大：p2048 时 TTFT 缩短 1.55$\times$，p4096 时缩短 1.92$\times$；decode 也有 3.6--5.8\% 提升。这与课程中“减少访存、提高数据复用”的思想一致：FlashAttention 通过分块与在线 softmax 避免将 $L \times L$ 注意力矩阵物化到显存，把 attention 的访存从 $O(L^2)$ 降到接近 $O(L)$，对 4K 上下文尤其明显。
+p512 时开不开 FA 的 TTFT 差不多（91.0 对 89.4 ms），因为短 prompt 主要是启动等固定开销；prompt 变长以后差别就大了：p2048 的 TTFT 从 470.8 ms 降到 303.4 ms（1.55 倍），p4096 从 1280.2 ms 降到 665.1 ms（1.92 倍），decode 也快了 3.6--5.8\%。FlashAttention 通过分块和在线 softmax 不去显式存 $L \times L$ 的注意力矩阵，减少了注意力的显存读写，上下文越长收益越明显，这和课上讲的减少访存、提高数据复用的思路是一致的。
 
-\subsection{Roofline 与有效带宽分析}
+\subsection{Roofline 和有效带宽}
 
-\textbf{GPU 基础性能（实测）：}bf16 GEMM（4096$^3$）21.83 TFLOPS；512 MiB 显存拷贝 204.2 GB/s（读+写）；512 MiB 矩阵的 bf16 GEMV（权重读取）240.5 GB/s。RTX 4060 Laptop 标称显存带宽约 256 GB/s。
+GPU 的基础性能我先用简单微基准测了一下：bf16 GEMM（4096$^3$）21.83 TFLOPS，512 MiB 显存拷贝 204.2 GB/s（读+写），512 MiB 矩阵的 bf16 GEMV（主要是读权重）240.5 GB/s。RTX 4060 Laptop 的标称显存带宽约 256 GB/s。
 
-\textbf{Decode 的 Roofline 位置：}单流 decode 每 token 需读取全部权重并完成约 $2N \approx 5.03$ GFLOP 计算，算术强度约 1--3 FLOP/Byte（p2048 精确值：bf16 0.98、Q8\_0 1.82、Q4\_K\_M 3.04）；即使以实测 GEMM 峰值 21.8 TFLOPS 与标称 256 GB/s 计算，拐点也约在 85 FLOP/Byte，因此 decode 全部落在\textbf{访存受限}的斜边；理论上限 $=256\text{ GB/s} \div$ 每 token 字节数，约为 50.9（bf16）/ 95.5（Q8\_0）/ 164.0（Q4\_K\_M）tok/s。prefill 的算术强度随 $L$ 近似线性增长（$L=2048$ 时约 2000 FLOP/Byte），落在计算受限区，这与“量化几乎不改善 prefill，而 FA 与高效 GEMM 大幅改善 TTFT”的实测一致。
+单流 decode 每个 token 要读全部权重、算约 $2N \approx 5.03$ GFLOP。p2048 时把 KV 读取也算进去，bf16 / Q8\_0 / Q4\_K\_M 的算术强度大约是 0.98 / 1.82 / 3.04 FLOP/Byte；就算拿实测 GEMM 的 21.8 TFLOPS 和 256 GB/s 去算，拐点也在约 85 FLOP/Byte，所以 decode 都落在访存受限的那一边。按 256 GB/s 除以每 token 字节数估算的吞吐上限是 50.9（bf16/F16）/ 95.5（Q8\_0）/ 164.0（Q4\_K\_M）tok/s。表 9 把 p2048 的实测值和这个上限放在一起（有效带宽按 decode 速率乘每 token 的权重加 KV 字节估算）。
 
 \begin{table}[H]
 \centering
@@ -367,25 +351,15 @@ llama.cpp Q4\_K\_M & 1.561 GB & 164.0 & 121.28 & $\approx$201 GB/s & 78\% \\
 \caption*{图 7　p2048 decode 的有效显存带宽利用率（decode tok/s $\times$ 每 token 字节数 $\div$ 256 GB/s 标称峰值）}
 \end{figure}
 
-\begin{itemize}
-  \item \textbf{llama.cpp 的 kernel 已接近打满带宽}：F16 对照在 p2048 的有效带宽约 243 GB/s（标称 256 GB/s 的 95\%）；在短上下文的 \texttt{llama-bench tg128} 中 F16 达到 50.10 tok/s，即 $50.10 \times 5.039\text{ GB} \approx 252.5$ GB/s（约 \textbf{98.6\% 标称带宽}）——说明 \texttt{tg128} 这类 kernel 级测法已把 4060 的显存带宽用满，同时说明 GEMV 微基准的 240.5 GB/s 只是保守参考。
-  \item \textbf{Q8\_0 同样贴近显存带宽墙}：有效带宽约 225 GB/s（88\% 标称；\texttt{tg128} 89.27 tok/s $\times$ 2.680 GB $\approx 239$ GB/s，93\%）。其 decode 已基本被显存带宽限制，进一步提升只能靠减少字节（量化）或改变计算/访存方式。
-  \item \textbf{Q4\_K\_M 的字节更少但有效带宽下降}（约 201 GB/s，78\%；\texttt{tg128} 139.64 tok/s $\times$ 1.561 GB $\approx 218$ GB/s，85\%）：反量化指令、更复杂的 k-quant kernel，以及不可压缩的 KV/激活读取占比上升，导致“字节减少 42\% 但速度仅提高 50\%”。Q4 级别量化仍有 kernel 优化空间。
-  \item \textbf{HF 基线远未打满带宽}（44\% 标称）：瓶颈不在显存带宽，而在软件发射开销（4.5）。
-\end{itemize}
+从表 9 看，llama.cpp 的 F16 在 p2048 下的有效带宽约 243 GB/s，已经到标称带宽的 95\%；Q8\_0 是 225 GB/s（88\%）。在短上下文的 \texttt{llama-bench tg128} 里，F16 是 50.10 tok/s，乘 5.039 GB 约等于 252.5 GB/s（约 98.6\% 标称带宽），Q8\_0 是 89.27 tok/s（约 239 GB/s，93\%），这两种格式基本已经把 4060 的显存带宽吃满了。Q4\_K\_M 的 \texttt{tg128} 是 139.64 tok/s（约 218 GB/s，85\%），p2048 下是 201 GB/s（78\%），字节数最少但带宽利用率反而低一些，应该还是反量化带来的额外开销。HF 基线的有效带宽只有约 112 GB/s（44\%），离带宽墙还很远，说明它慢的原因不是带宽。
 
-\subsection{基线为何慢：kernel launch 开销剖析}
+\subsection{HF 基线为什么慢：kernel launch 开销}
 
-对 HF 基线在 p2048 下用 \texttt{torch.profiler}（CPU+CUDA）剖析 5 个 decode step，并单独测量 30 个未开 profiler 的 step（\texttt{11\_profile\_hf\_launch.py}）：
+为了弄清楚 HF 基线为什么带宽利用率这么低，我在 p2048 下用 \texttt{torch.profiler} 看了 5 个 decode step，又另外测了 30 个不开 profiler 的 step（脚本是 \texttt{11\_\allowbreak profile\_\allowbreak hf\_\allowbreak launch.py}）。不开 profiler 时 decode step 的中位数是 47.8 ms（约 20.9 tok/s，和基线的 21.8 tok/s 一致）。profiler 的统计显示每个 decode step 大约有 \textbf{2332 次 CUDA kernel launch}——transformers 5.x 的 Llama 实现里 RMSNorm、RoPE、SiLU、各种逐元素乘加都是单独的算子，没有融合。在 Windows 上每次 launch 的 CPU 开销大概几微秒到十几微秒（profiler 下 \texttt{cudaLaunchKernel} 统计约 17.4 ms/step），累计起来和 GPU 的计算时间已经差不多了，GPU 很多时间在等 CPU 发下一个 kernel。不过 profiler 本身也会把 kernel 时间放大（记录到 77.5 ms/step，比实际墙钟还大），所以这个数我没直接拿来用，主要还是看未开 profiler 的 47.8 ms 和 launch 次数，再结合有效带宽只有 44\% 这点。
 
-\begin{itemize}
-  \item 未开 profiler 时 decode step 中位 \textbf{47.8 ms}（20.9 tok/s，与基线 21.8 tok/s 一致）；
-  \item 每个 decode step 发起约 \textbf{2332 次 CUDA kernel launch}（transformers 5.x 的 Llama 实现包含大量未融合的逐算子操作：RMSNorm、RoPE、SiLU、逐元素乘加等）；
-  \item 在 Windows 上每次 launch 的 CPU 端开销约数微秒至十余微秒（profiler 下 \texttt{cudaLaunchKernel} 统计约 17.4 ms/step）——CPU 发射 kernel 的时间与 GPU 执行时间处于同一量级，GPU 大量时间在等待下一个 kernel（有效带宽仅 112 GB/s、GEMM 峰值利用率低可佐证；profiler 本身会放大 kernel 时长，故只以未剖析的墙钟时间与 launch 次数为主要证据）；
-  \item 这是“CPI / 指令开销”在深度学习框架层面的体现：每次算子调用的固定开销（框架分发 + kernel launch + 同步）被 2332 次/step 放大到数十毫秒；llama.cpp 用 C++ 融合算子、预分配计算图与 CUDA Graph（日志 \texttt{USE\_GRAPHS=1}）把每 token 的 kernel 数降到远小于此，有效带宽达到 93\% GEMV 实测值。因此即便不算量化，仅引擎切换（F16 对照）就带来 1.78--2.17$\times$ 的 decode 提升（见 4.1），有效带宽也从 44\% 提高到 95\% 标称值。
-\end{itemize}
+换成 llama.cpp 之后，融合算子加上 CUDA Graph（launcher 日志里 \texttt{USE\_GRAPHS = 1}）把每 token 的 kernel 数压下来很多，有效带宽就到了 95\%（F16）。这算是“CPI / 指令开销”在软件框架层面的一个例子：单个算子调用的固定开销被 2332 次/step 放大到了几十毫秒。所以即使不量化，只换引擎（HF $\rightarrow$ F16）就有 1.78--2.17 倍的 decode 提升。
 
-\subsection{KV cache 量化：长上下文下的显存--速度--质量权衡}
+\subsection{KV cache 量化}
 
 \begin{table}[H]
 \centering
@@ -399,7 +373,7 @@ KV 类型 & p2048 & p8192 & p16384 & p8192 & p16384 & 峰值$\Delta$ & 相对 f1
 \midrule
 f16 & 81.05 & 75.51 & 66.31 & 1581 ms & 4144 ms & 3821 & — & 11.3669 \\
 q8\_0 & 77.90 & 66.79 & 55.99 & 1694 ms & 4280 ms & 3204 & $-617$ MiB & 11.3671 \\
-q4\_0 & 77.45 & 65.37 & 54.22 & 1667 ms & 4228 ms & 2889 & $-932$ MiB & 11.5469 \\
+q4\_0 & 77.45 & 65.37 & 54.22 & 1667 ms & 4228 ms & 2849 & $-972$ MiB & 11.5469 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -410,13 +384,11 @@ q4\_0 & 77.45 & 65.37 & 54.22 & 1667 ms & 4228 ms & 2889 & $-932$ MiB & 11.5469 
 \caption*{图 8　KV cache 量化（32K 上下文池）：左为显存峰值增量，右为 decode 吞吐}
 \end{figure}
 
-\begin{itemize}
-  \item \textbf{显存收益与理论吻合}：32768 token 的 fp16 KV 大小为 $43{,}008\text{ B} \times 32{,}768 = 1.31$ GiB（1344 MiB）；q8\_0 为 714 MiB、q4\_0 为 378 MiB，理论节省 630 / 966 MiB；实测峰值增量下降 617 / 932 MiB（f16 3821 $\rightarrow$ 3204 $\rightarrow$ 2889 MiB），在测量误差内一致。
-  \item \textbf{速度代价}：长上下文时注意力要反复读取/反量化 KV，decode 随 KV 量化变慢：p8192 由 75.51 降至 66.79 / 65.37 tok/s（$-11.5\%$ / $-13.4\%$）；p16384 由 66.31 降至 55.99 / 54.22 tok/s（$-15.5\%$ / $-18.2\%$）；TTFT 略升 3--5\%；短上下文（p512/p2048）影响较小（$-4\%$ 至 $-7\%$）。
-  \item \textbf{权衡建议}：8 GB 卡上需要 32K 上下文并保留并发余量时，KV q8\_0 几乎无损（PPL $+0.002\%$）且省 0.6 GB 显存，是首选；KV q4\_0 省近 1 GB 显存，代价是 $+1.6\%$ PPL 与约 15--18\% 的长上下文 decode 减速；单纯追求单流 decode 速度时仍应使用 f16 KV。
-\end{itemize}
+32768 个 token 的 fp16 KV 按公式算是 $43{,}008 \times 32{,}768 = 1.31$ GiB（1344 MiB），q8\_0 是 714 MiB，q4\_0 是 378 MiB，理论上分别能省 630 MiB 和 966 MiB。实测 p16384 时的峰值增量从 3821 MiB 降到 3204 MiB（省 617 MiB）和 2849 MiB（省 972 MiB），和理论值基本吻合（峰值的绝对值会受桌面上其他程序占用影响，所以我用的是相对空闲的增量）。
 
-\subsection{连续批处理（continuous batching）}
+代价也有：上下文一长，注意力就要反复读 KV 并反量化，decode 会变慢。p8192 从 75.51 降到 66.79 / 65.37 tok/s（慢 11.5\% / 13.4\%），p16384 从 66.31 降到 55.99 / 54.22 tok/s（慢 15.5\% / 18.2\%），TTFT 也略慢 3--5\%；p512 和 p2048 这种短上下文影响小一些（4--7\%）。结合 PPL 看，KV q8\_0 基本没有质量损失、32K 上下文能省 0.6 GB，我觉得是 8 GB 卡上开长上下文时最划算的选择；KV q4\_0 省得更多（接近 1 GB），但要接受 PPL 涨 1.6\% 和长上下文 decode 慢 15--18\%，如果只是单流追求速度，还是用 f16 KV 最好。
+
+\subsection{连续批处理}
 
 \begin{table}[H]
 \centering
@@ -442,13 +414,11 @@ q4\_0 & 77.45 & 65.37 & 54.22 & 1667 ms & 4228 ms & 2889 & $-932$ MiB & 11.5469 
 \caption*{图 9　连续批处理扩展：聚合吞吐随并发数变化（虚线为理想线性扩展）}
 \end{figure}
 
-\begin{itemize}
-  \item \textbf{吞吐扩展}：并发 1$\rightarrow$16 时聚合输出吞吐由 79.7 提升到 502.5 tok/s（6.31$\times$）。每翻倍并发的边际收益递减：2$\rightarrow$1.81$\times$、4$\rightarrow$3.04$\times$、8$\rightarrow$4.83$\times$、16$\rightarrow$6.31$\times$；相对理想线性（16$\times$）只有约 39\%。原因：权重读取被多请求分摊后，GEMM/注意力计算与 KV 读取占比上升，从“纯访存受限”逐渐过渡到计算/带宽混合受限；此外调度、KV 读取写回也有开销。这符合 Amdahl 定律：可并行分摊的部分（权重读取）先获得收益，不可无限分摊的部分成为新瓶颈。
-  \item \textbf{延迟代价}：单请求 TTFT 从 81 ms 增至 1105 ms（约 13.6$\times$），E2E 从 1.6 s 增至 4.0 s（2.5$\times$）——批处理以单请求延迟换取系统吞吐，适合多用户/批量离线场景；交互式单用户场景仍应使用 batch $=1$ 的流式响应。
-  \item \textbf{显存}：峰值几乎不随并发变化（5320$\rightarrow$5336 MiB）。原因是 llama-server 在启动时按 \texttt{-c 32768} 预分配 KV 池（16 slot $\times$ 2048 token），显存代价在启动阶段已经支付；这也说明“上下文 $\times$ 并发”共同决定 KV 池大小（32K 池：f16 1.34 GiB $\rightarrow$ q8 0.71 GiB $\rightarrow$ q4 0.38 GiB），KV 量化对提高可支持的并发/上下文有直接价值。
-\end{itemize}
+并发从 1 加到 16，聚合输出吞吐从 79.7 涨到 502.5 tok/s，是单路的 6.31 倍。不过每翻一倍的收益在递减（2 路 1.81 倍、4 路 3.04 倍、8 路 4.83 倍、16 路 6.31 倍），16 路时只有理想线性（16 倍）的 39\% 左右。原因我觉得是：一开始权重读取被多个请求分摊，收益接近线性；并发多了以后，GEMM 和注意力的计算、KV 的读取写回以及调度本身占比上来了，瓶颈从纯访存慢慢变成计算和带宽混在一起，这是 Amdahl 定律的典型表现。延迟方面的代价也很明显：单请求 TTFT 从 81 ms 涨到 1105 ms（约 13.6 倍），E2E 从 1.6 s 涨到 4.0 s（2.5 倍）。所以批处理适合多用户或者离线批量吞吐的场景，交互式单用户还是用单流更好。
 
-\subsection{与课程模型的对照小结}
+显存这块有点意思：峰值几乎不随并发变（5320 到 5336 MiB）。看启动参数就明白了，llama-server 在启动时就按 \texttt{-c 32768} 把 KV 池预分配好了（16 个 slot，每个 2048 token，这一点我在 /props 里确认过），所以并发的显存代价在启动时就付了。换句话说，“上下文长度 $\times$ 并发数”一起决定了 KV 池大小，这也是前面 KV 量化有价值的原因：32K 的池子 f16 要 1.34 GiB，q8 只要 0.71 GiB，q4 只要 0.38 GiB。
+
+\subsection{和课程模型的对应}
 
 \begin{table}[H]
 \centering
@@ -470,45 +440,34 @@ Amdahl 定律 & 并发 1$\rightarrow$16 吞吐 6.3$\times$（理想 16$\times$�
 % =====================================================================
 \section{结论}
 
-\textbf{主要结论}
+这次实验做下来，我觉得最有意思的一点是：同样一个模型，只把推理框架从官方的 PyTorch eager 基线换成 llama.cpp，不量化就能快 1.8--2.2 倍；再把权重从 bf16 量化到 Q8\_0 和 Q4\_K\_M，decode 一共能快 3--5 倍。具体来说：
+
 \begin{enumerate}
-  \item 在 8 GB 显存的 RTX 4060 Laptop 上，MiniCPM5-2B 的官方 HF Transformers bf16 基线单流 decode 为 21.8--27.1 tok/s；改用 llama.cpp + Q8\_0 后为 81.0--84.6 tok/s（相对基线 \textbf{3.12--3.71$\times$}），Q4\_K\_M 为 121.3--130.4 tok/s（\textbf{4.75--5.56$\times$}）；p2048 的 TTFT 从 1085.8 ms 降至 303.4 / 318.4 ms（3.58$\times$ / 3.41$\times$）；推理峰值显存相对 bf16 基线下降约 42\% / 61\%。llama.cpp F16 对照（纯引擎、不量化）为 46.0--48.3 tok/s（1.78--2.17$\times$），说明引擎切换与量化各贡献了约一半的加速。
-  \item 质量方面（WikiText-2 PPL，与 \texttt{llama-perplexity} 相同的后半窗计分口径）：HF bf16 $=11.4382$，Q8\_0 $=11.3669$（$-0.6\%$），Q4\_K\_M $=11.8809$（$+3.9\%$）；KV cache 量化 q8\_0 $=11.3671$（$+0.002\%$），q4\_0 $=11.5469$（$+1.6\%$）。即 \textbf{Q8\_0 在几乎不损失质量的前提下获得 3+$\times$ 加速与 42\% 显存下降}；Q4\_K\_M 以约 4\% 的 PPL 代价换取近 5$\times$ 加速与 61\% 显存下降。
-  \item 机理层面：单流 decode 的算术强度仅约 1--3 FLOP/Byte，处于 Roofline 的显存带宽受限区；llama.cpp F16 在 \texttt{tg128} 下达到 50.10 tok/s（权重读取约 252.5 GB/s，约 98.6\% 标称带宽），p2048 下有效带宽约 243 GB/s（95\%）；Q8\_0 约 225 GB/s（88\%）；Q4\_K\_M 约 201 GB/s（78\%），说明其反量化 kernel 仍有优化空间。HF 基线本身仅利用约 44\% 的标称带宽，主要受限于 eager 执行每 token 约 \textbf{2332 次 CUDA kernel launch} 的 CPU 发射开销——这解释了为何“引擎切换”与“量化”同样重要。
-  \item KV cache 量化在 32K 上下文下节省 617 MiB（q8\_0）/ 932 MiB（q4\_0）显存，与 43 / 22.8 / 12.1 KiB/token 的理论值吻合；代价是长上下文 decode 变慢 11--18\%，PPL 仅 $+0.002\%$ / $+1.6\%$。\textbf{KV q8\_0 是几乎无质量代价的显存优化}。
-  \item 连续批处理把并发 1$\rightarrow$16 的聚合输出吞吐从 79.7 提升到 502.5 tok/s（\textbf{6.31$\times$}），但单请求 TTFT 从 81 ms 增至 1105 ms、E2E 从 1.6 s 增至 4.0 s；受 Amdahl 定律与共享计算/带宽瓶颈限制，扩展效率随并发下降（16 并发约为理想线性的 39\%）。FlashAttention 对 p4096 的 TTFT 贡献达 1.92$\times$，对短 prompt 影响较小。
+  \item 在我这台 8 GB 显存的 RTX 4060 Laptop 上，MiniCPM5-2B 的 HF bf16 基线单流 decode 是 21.8--27.1 tok/s；llama.cpp Q8\_0 是 81.0--84.6 tok/s（3.12--3.71 倍），Q4\_K\_M 是 121.3--130.4 tok/s（4.75--5.56 倍）；p2048 的 TTFT 从 1085.8 ms 降到 303.4 / 318.4 ms；峰值显存相对 bf16 降了约 42\% / 61\%。F16 对照（不量化）是 46.0--48.3 tok/s（1.78--2.17 倍），引擎和量化各贡献了大约一半。
+  \item 质量上（WikiText-2 PPL，统一后半窗口径）：HF bf16 是 11.4382，F16 是 11.3578（$-0.70\%$），Q8\_0 是 11.3669（$-0.62\%$），Q4\_K\_M 是 11.8809（$+3.87\%$）；KV q8\_0 是 11.3671（相对 Q8\_0 f16 KV 仅 $+0.002\%$），KV q4\_0 是 11.5469（$+1.58\%$）。Q8\_0 基本无损，Q4\_K\_M 用约 4\% 的 PPL 换了近 5 倍速度；KV q8\_0 几乎是“免费”的显存优化。
+  \item 从 Roofline 看，decode 的算术强度只有 1--3 FLOP/Byte，是典型的显存带宽受限。llama.cpp F16 在 tg128 下能到 50.10 tok/s（权重读取约 252.5 GB/s，约 98.6\% 标称带宽），p2048 的有效带宽也有 243 GB/s（95\%）；Q8\_0 约 225 GB/s（88\%）；Q4\_K\_M 约 201 GB/s（78\%），反量化 kernel 还有优化空间。HF 基线只有 44\%，主要卡在每 token 约 2332 次 kernel launch 的 CPU 发射开销上。
+  \item KV cache 量化在 32K 上下文下能省 617 MiB（q8\_0）和 972 MiB（q4\_0），和 43 / 22.8 / 12.1 KiB/token 的理论值吻合；代价是长上下文 decode 慢 11--18\%，PPL 只涨 0.002\% / 1.6\%。
+  \item 连续批处理把并发 1 到 16 的聚合吞吐从 79.7 提到 502.5 tok/s（6.31 倍），但单请求 TTFT 从 81 ms 涨到 1105 ms、E2E 从 1.6 s 涨到 4.0 s，扩展效率随并发下降（16 并发约为理想线性的 39\%）；FlashAttention 对 p4096 的 TTFT 贡献了 1.92 倍。
 \end{enumerate}
 
-\textbf{基础版 / 进阶版完成情况}
-\begin{itemize}
-  \item 基础版（全部完成）：统一基准框架（冻结 prompt、固定 256 token 贪心输出、预热/重复/统计、原始 JSON 与失败记录）；HF Transformers bf16 基线（p128/p512/p2048）；llama.cpp CUDA 的 Q8\_0 / Q4\_K\_M 对照及 F16 对照；WikiText-2 PPL 质量验证。
-  \item 进阶版（全部完成）：KV cache 量化（q8\_0/q4\_0，8K/16K 长上下文与 32K 上下文池）；连续批处理（并发 1/2/4/8/16）；FlashAttention 开关对照；Roofline、有效带宽、KV 显存公式、HF kernel launch 剖析与 Amdahl 分析。可选的 vLLM（WSL2）与 DSpark 投机解码未纳入主结果（原因见下）。
-\end{itemize}
+\textbf{完成情况。}基础版和进阶版都做完了：统一基准框架、HF 基线（p128/512/2048）、llama.cpp 的 F16/Q8\_0/Q4\_K\_M 对照、WikiText-2 PPL、KV cache 量化（32K 池、8K/16K 长上下文）、连续批处理（并发 1/2/4/8/16）、FlashAttention 开关、Roofline/有效带宽分析、HF 的 kernel launch 剖析都已完成。
 
-\textbf{不足与下一步}
-\begin{enumerate}
-  \item HF 基线未测 p4096：8 GB 显存下 p4096 的峰值占用超过 8 GB，出现共享内存分页，数据不稳定，故仅保留 llama.cpp 的 p4096 结果；在 16 GB 显卡上可补全。
-  \item PPL 仅 64 个窗口（65{,}472 个计分 token），后续可扩大窗口数/多种子并给出置信区间；未完成下游任务（如 MMLU / C-Eval 子集）准确率验证，仅用 PPL 作为质量代理。
-  \item 未测 vLLM（WSL2 下 PagedAttention / continuous batching）与 DSpark 投机解码（需要 SGLang 等额外环境，时间与网络下载受限）；未测 AWQ/GPTQ 等 PyTorch 侧量化方案。下一步可在同一测法下对比 vLLM 的吞吐/延迟，并尝试投机解码。
-  \item 仅在 Windows 11 上测量；Windows 的 WDDM 与较高的 kernel launch 开销对 HF 基线不利，Linux/WSL2 下基线与 llama.cpp 的差距可能缩小，值得做跨平台对照。
-  \item 已向上游 \texttt{OpenBMB/MiniCPM} 提交文档 PR \#406（补充 FlashAttention、KV cache 量化与连续批处理的消费级 GPU 实践说明），当前状态为 OPEN，尚未合并；PR 链接见报告开头仓库信息表。
-\end{enumerate}
+\textbf{不足和下一步。}（1）HF 的 p4096 没纳入：8 GB 显存下峰值占用超过 8 GB，出现明显的内存压力，数据不稳定，只保留了 llama.cpp 的 p4096；如果换 16 GB 的卡可以补上。（2）PPL 只用了 64 个窗口（65{,}472 个计分 token），也没做下游任务（比如 MMLU / C-Eval 子集）的准确率验证，只用 PPL 作为质量代理。（3）没有测 vLLM（本来想在 WSL2 里试试 PagedAttention / continuous batching）和 DSpark 投机解码，也没有测 AWQ/GPTQ 之类的 PyTorch 侧量化方案，主要原因还是时间和网络下载受限。（4）只在 Windows 11 上测了，Windows 的 WDDM 和较高的 kernel launch 开销对 HF 基线不利，Linux/WSL2 下基线和 llama.cpp 的差距可能会小一些。（5）向上游 OpenBMB/MiniCPM 提交了一个补充文档的 PR（\#406，补充 FlashAttention、KV cache 量化和批处理的消费级 GPU 说明），目前还是 OPEN 状态，没有合并。
 
-\textbf{实践建议（8 GB 消费级显卡）}：优先 \texttt{Q8\_0 + KV f16 + -fa on}（速度/质量/显存最均衡）；显存或吞吐优先可选 \texttt{Q4\_K\_M}（接受约 4\% PPL 上升）；需要 32K 长上下文或多并发时把 KV 设为 \texttt{q8\_0}（几乎无损）或 \texttt{q4\_0}；多用户服务用 \texttt{llama-server --parallel N} 提升吞吐，并对延迟敏感的交互场景保持单流。
+\textbf{如果要用在 8 GB 显卡上，我的建议是}：日常用 Q8\_0 + KV f16 + \texttt{-fa on}，速度和精度比较均衡；显存或者吞吐优先可以用 Q4\_K\_M（接受约 4\% 的 PPL 上升）；要开 32K 长上下文或者多并发，KV 用 q8\_0（几乎无损）或 q4\_0；多用户服务用 \texttt{llama-server --parallel N} 提吞吐，但要注意单请求延迟会变长，交互式场景还是保持单流。
 
 % =====================================================================
 \section{AI 使用说明}
 
-本项目在以下环节使用了 AI 辅助（工具：OpenCode 编码代理，模型 DeepSeek V4.1 Flash）：
+这次项目里我用了一个 AI 编码助手（OpenCode，模型是 DeepSeek V4.1 Flash）来帮忙，具体用到的环节有：
 
 \begin{enumerate}
-  \item \textbf{读题与资料整理}：转写课程要求照片、整理模板套件与学习通提交说明，对比 8 个选题并结合本机硬件给出选题建议（本人核对原材料后确认选择 MiniCPM）；
-  \item \textbf{代码与文档草稿}：协助编写基准测试框架、llama-server 计时客户端、显存/状态采样、PPL 评测、分析与绘图脚本、单元测试以及 README / 协议文档的初稿；
-  \item \textbf{调试与建模}：协助排查 transformers 5.x 的 \texttt{cache=} 接口变化与 hub kernels 问题、下载镜像与限速问题，以及 Roofline / KV cache 公式的推导；
-  \item \textbf{报告与排版}：协助起草报告文字并进行 LaTeX 排版；
-  \item \textbf{未使用 AI 的环节}：所有实验均在本机由本人实际执行；原始数据由脚本自动写入 JSON，未做人工修改。
+  \item 读题和查资料：帮我整理课程要求和模板、对比 8 个题目并给选题建议，最后是我自己核对后定的 MiniCPM；
+  \item 写代码初稿：基准测试框架、llama-server 的计时客户端、显存采样、PPL 计算、画图和单元测试这些脚本，是我提需求、AI 给初稿，然后在本地一边跑一边改出来的；
+  \item 调试：排查了 transformers 5.x 里 \texttt{cache=} 接口变化、hub kernels 加载失败、下载源限速等问题，以及 Roofline 和 KV 显存公式的推导；
+  \item 报告和排版：帮我起草和润色了报告文字，用 LaTeX 排了版。
 \end{enumerate}
 
-\textbf{验证方式}：全部代码在本地运行并通过 pytest 单元测试（21 项）；HF 与 llama.cpp 的计时在客户端/服务端之间交叉验证（decode 速率差异 $<0.5\%$）；每个配置多次重复并统计中位数与波动；下载的模型/量化权重逐一核对 SHA256 与固定 revision；报告中的每个数字均可追溯到资料仓库的 raw JSON 或由分析脚本生成；未达预期、异常与失败数据（如长上下文 TTFT 抖动、HF p4096 显存压力）如实保留并在报告中说明。AI 未生成、编造或篡改任何实验数据；如实填写，不影响评分。
+实验数据全部是在我这台笔记本上实际跑出来的：每个配置我都实际运行并保留了原始 JSON（软件版本、命令、逐次数值、失败记录都在资料仓库里）；代码通过了 21 项 pytest 单元测试；HF 和 llama.cpp 的计时用客户端和服务端两边互相验证过（decode 速率差小于 0.5\%）；模型和量化权重都核对过 SHA256；报告里的数字都能在原始数据或分析脚本的输出里找到。实验过程中遇到的问题（比如 HF 基线第一次受后台下载干扰重跑了、PPL 口径不一致后来统一、F16 下载中断重试等）也都如实写进了报告和过程日志。AI 没有生成、修改或编造任何实验数据。
 
 \end{document}

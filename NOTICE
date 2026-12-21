@@ -1,0 +1,8 @@
+﻿NOTICE
+
+This materials repository is part of the course project:
+"MiniCPM5-2B Inference Optimization" (Computer Organization and Architecture).
+Copyright 2026 蒲思宇 (2024141530125)
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party sources (models, datasets, llama.cpp) are listed in sources/licenses.md.
