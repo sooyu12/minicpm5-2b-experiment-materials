@@ -47,3 +47,25 @@
     CPU 发射约 65ms/step；GPU 实际计算约 23.7ms/step（bf16 GEMM 峰值实测 22.6 TFLOPS、拷贝带宽 214GB/s）。
     → 基线是 **CPU launch 开销受限**（GPU 利用率低），这也是后续 llama.cpp 融合 kernel 收益的一部分，报告中如实分析。
 - 正在跑完整 HF 基线（p128/p512/p2048/p4096，warmup 2 + reps 5）。
+
+## 2026-12-21（最终阶段）
+
+- 01:18 首次 HF 基线完成，但 CV 10–16%（>5%）、p4096 TTFT 46 s 且峰值显存 8119 MiB；查明期间 F16 后台下载
+  （CPU/IO 干扰）且 p4096 触发显存分页。→ 清理后**重跑 HF 基线 p128/p512/p2048**：decode 25.38/27.10/21.83 tok/s，
+  CV 2–5%，p4096 不纳入 HF（保留说明）。
+- HF 调试发现：transformers 5.x 用 `cache=` 取代 `past_key_values`；`use_kernels=False` 关闭 hub kernels（liger 需 triton）。
+- 补做 GPU 微基准（GEMM 21.83 TFLOPS、拷贝 204.2 GB/s、GEMV 240.5 GB/s）与 HF 发射剖析
+  （每 decode step 约 2332 次 kernel launch；未剖析 step 47.8 ms）。
+- 补做 llama-bench KV 量化（q8_0/q4_0）、FA 开关对照（Q8_0，ctx 8192：p2048/p4096 TTFT 1.55×/1.92×）。
+- PPL 口径排查：发现 HF 侧原为全窗计分（13.29）而 llama-perplexity 只对窗口后半段计分；核实语料 CRLF 不是原因
+  （改为 LF-only 写入脚本）；将 HF PPL 改为与 llama-perplexity 完全一致（后半窗 1023 token + 首 token 替换为 BOS），
+  重跑：HF bf16 11.4382；Q8_0 11.3669；Q4_K_M 11.8809；KV q8_0 11.3671；KV q4_0 11.5469。
+- 06:43 F16 GGUF 下载完成（SHA256 校验通过）。补跑 F16：llama-bench tg128 50.10 tok/s（≈252.5 GB/s，98.6% 标称带宽）；
+  server 单流 p128..p4096 decode 48.34/48.26/47.30/46.01，TTFT 34.3/76.6/324.1/719.4 ms，Δpeak 4740–4819 MiB；
+  PPL 11.3578。
+- 创建 GitHub 仓库（gh 设备码登录 sooyu12）：umbrella fork sooyu12/MiniCPM、核心仓库 minicpm5-2b-inference-opt、
+  资料仓库 minicpm5-2b-experiment-materials（均 public）；提交作者邮箱改为 GitHub noreply。
+- 上游 PR：OpenBMB/MiniCPM #406（docs: consumer-GPU tips for FlashAttention, KV-cache quantization and batching）OPEN。
+- 报告：report/报告.tex（ctexart，按老师模板格式）经 xelatex 编译为 17 页 PDF，逐页检查并修复 Overfull；
+  report/答题框.md 为学习通答题框提交文本。
+- analyze.py 重写：主图仅含主配置、新增 KV 量化图与 FA 图、PPL 图、带宽利用率图、系统结构图；21 项单元测试通过。

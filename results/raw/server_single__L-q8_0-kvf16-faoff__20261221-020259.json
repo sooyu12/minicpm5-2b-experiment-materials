@@ -1,0 +1,650 @@
+{
+  "experiment": "server_single",
+  "config_id": "L-q8_0-kvf16-faoff",
+  "meta": {
+    "created_at": "2026-12-21T02:02:03-08:00",
+    "model": "openbmb/MiniCPM5-2B",
+    "model_revision": "d51d4c66ed6602a87bb6db31e61f0517e04cac22",
+    "gguf_revision": "8ad02b786ab81e33d465e1c80562640c55ab2877",
+    "core_commit": "564da52110616daac2ff94fa72d3ac99ecfcb889",
+    "core_dirty": true,
+    "versions": {
+      "python": "3.12.4",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "torch": "2.10.0+cu128",
+      "transformers": "5.27.1",
+      "tokenizers": "0.23.3",
+      "accelerate": "1.16.0",
+      "safetensors": "0.8.0",
+      "numpy": "2.5.5",
+      "requests": "2.34.2",
+      "cuda_runtime": "12.8",
+      "cudnn": 91002,
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU (8188 MiB)"
+    },
+    "machine": "i9-14900HX (24C/32T), 32GB RAM, RTX 4060 Laptop 8GB, Windows 11 x64",
+    "model_key": "q8_0",
+    "model_file": "D:\\Lenovo\\计组实验三\\计组期末实验\\work\\models\\MiniCPM5-2B-GGUF\\MiniCPM5-2B-Q8_0.gguf",
+    "model_file_bytes": 2679710688,
+    "kv_k": "f16",
+    "kv_v": "f16",
+    "flash_attn": "off",
+    "ctx_size": 8192,
+    "ngl": 99,
+    "parallel": 1,
+    "max_new_tokens": 256,
+    "warmup": 1,
+    "reps": 3,
+    "prompts_file": "D:\\Lenovo\\计组实验三\\计组期末实验\\core\\data\\prompts\\prompts.json",
+    "prompts_sha256": "0062b05e33640e37516cf9c59d788ba07b007f510f4b99fa289de18dce6b08d3",
+    "decoding": "greedy (temperature=0), ignore_eos=true",
+    "idle_gpu_mib_before": 462.21875,
+    "started_at": "2026-12-21T02:02:03-08:00",
+    "idle_gpu_mib_after": 462.21875,
+    "finished_at": "2026-12-21T02:02:59-08:00"
+  },
+  "server": {
+    "command": [
+      "D:\\Lenovo\\计组实验三\\计组期末实验\\work\\tools\\llama-b13562\\llama-server.exe",
+      "-m",
+      "D:\\Lenovo\\计组实验三\\计组期末实验\\work\\models\\MiniCPM5-2B-GGUF\\MiniCPM5-2B-Q8_0.gguf",
+      "-a",
+      "MiniCPM5-2B",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "46169",
+      "-ngl",
+      "99",
+      "-c",
+      "8192",
+      "--parallel",
+      "1",
+      "-fa",
+      "off",
+      "-ctk",
+      "f16",
+      "-ctv",
+      "f16",
+      "--no-webui"
+    ],
+    "base_url": "http://127.0.0.1:46169",
+    "log_path": "D:\\Lenovo\\计组实验三\\计组期末实验\\work\\logs\\llama-server__L-q8_0-kvf16-faoff__20261221-020202.log",
+    "props": {
+      "default_generation_settings": {
+        "params": {
+          "seed": 4294967295,
+          "temperature": 1.0,
+          "dynatemp_range": 0.0,
+          "dynatemp_exponent": 1.0,
+          "top_k": 40,
+          "top_p": 0.949999988079071,
+          "min_p": 0.05000000074505806,
+          "top_n_sigma": -1.0,
+          "xtc_probability": 0.0,
+          "xtc_threshold": 0.10000000149011612,
+          "typical_p": 1.0,
+          "repeat_last_n": 64,
+          "repeat_penalty": 1.0,
+          "presence_penalty": 0.0,
+          "frequency_penalty": 0.0,
+          "dry_multiplier": 0.0,
+          "dry_base": 1.75,
+          "dry_allowed_length": 2,
+          "dry_penalty_last_n": 64,
+          "mirostat": 0,
+          "mirostat_tau": 5.0,
+          "mirostat_eta": 0.10000000149011612,
+          "adaptive_target": -1.0,
+          "adaptive_decay": 0.8999999761581421,
+          "max_tokens": -1,
+          "n_predict": -1,
+          "n_keep": 0,
+          "n_discard": 0,
+          "ignore_eos": false,
+          "stream": false,
+          "n_probs": 0,
+          "min_keep": 0,
+          "chat_format": "Content-only",
+          "reasoning_format": "none",
+          "reasoning_in_content": false,
+          "generation_prompt": "",
+          "samplers": [
+            "penalties",
+            "dry",
+            "top_n_sigma",
+            "top_k",
+            "typ_p",
+            "top_p",
+            "min_p",
+            "xtc",
+            "temperature"
+          ],
+          "speculative.types": "none",
+          "timings_per_token": false,
+          "post_sampling_probs": false,
+          "backend_sampling": false,
+          "lora": []
+        },
+        "n_ctx": 8192
+      },
+      "total_slots": 1,
+      "model_alias": "MiniCPM5-2B",
+      "model_ftype": "Q8_0",
+      "model_path": "D:\\Lenovo\\计组实验三\\计组期末实验\\work\\models\\MiniCPM5-2B-GGUF\\MiniCPM5-2B-Q8_0.gguf",
+      "modalities": {
+        "vision": false,
+        "video": false,
+        "audio": false
+      },
+      "media_marker": "<__media_DRNBV9s2DGvazujpKUFgjN86LPsVj6Sv__>",
+      "endpoint_slots": true,
+      "endpoint_props": false,
+      "endpoint_metrics": false,
+      "ui": false,
+      "ui_settings": {},
+      "chat_template": "{{- bos_token }}{%- if tools %}\n    {%- set tool_definitions %}\n        {{- \"# Tools\\n\\nYou are provided with function signatures within <tools></tools> XML tags:\\n<tools>\" }}\n        {%- for tool in tools %}\n            {{- \"\\n\" }}\n            {{- tool | tojson(ensure_ascii=False) }}\n        {%- endfor %}\n        {{- '\\n</tools>\\n\\nTool usage guidelines:\\n- You may call zero or more functions. If no function calls are needed, just answer normally and do not include any <function ... </function>.\\n- When calling a function, return an XML object within <function ... </function> using:\\n<function name=\"function-name\"><param name=\"param-name\">param-value</param></function>\\n- param-value may be multi-line. If it contains <, & or newline characters, wrap it in a CDATA block: <param name=\"param-name\"><![CDATA[...multi-line value...]]></param>' }}\n    {%- endset %}\n    \n    {{- '<|im_start|>system\\n' }}\n    {%- if messages[0].role == 'system' %}\n        {%- if '<tool_def_sep>' in messages[0].content %}\n            {{- messages[0].content.replace('<tool_def_sep>', tool_definitions) }}\n        {%- else %}\n            {{- messages[0].content + '\\n\\n' + tool_definitions }}\n        {%- endif %}\n    {%- else %}\n        {{- tool_definitions.lstrip() }}\n    {%- endif %}\n    {{- '<|im_end|>\\n' }}\n{%- else %}\n    {%- if messages[0].role == 'system' %}\n        {{- '<|im_start|>system\\n' + messages[0].content + '<|im_end|>\\n' }}\n    {%- endif %}\n{%- endif %}\n{%- set ns = namespace(multi_step_tool=true, last_query_index=messages|length - 1) %}\n{%- for message in messages[::-1] %}\n    {%- set index = (messages|length - 1) - loop.index0 %}\n    {%- if ns.multi_step_tool and message.role == \"user\" and message.content is string and not(message.content.startswith('<tool_response>') and message.content.endswith('</tool_response>')) %}\n        {%- set ns.multi_step_tool = false %}\n        {%- set ns.last_query_index = index %}\n    {%- endif %}\n{%- endfor %}\n{%- for message in messages %}\n    {%- if message.content is string %}\n        {%- set content = message.content %}\n    {%- else %}\n        {%- set content = '' %}\n    {%- endif %}\n    {%- if (message.role == \"user\") or (message.role == \"system\" and not loop.first) %}\n        {{- '<|im_start|>' + message.role + '\\n' + content + '<|im_end|>' + '\\n' }}\n    {%- elif message.role == \"assistant\" %}\n        {%- set reasoning_content = '' %}\n        {%- if message.reasoning_content is string %}\n            {%- set reasoning_content = message.reasoning_content %}\n        {%- else %}\n            {%- if '</think>' in content %}\n                {%- set reasoning_content = content.split('</think>')[0].rstrip('\\n').split('<think>')[-1].lstrip('\\n') %}\n                {%- set content = content.split('</think>')[-1].lstrip('\\n') %}\n            {%- endif %}\n        {%- endif %}\n        \n        {%- if message.tool_calls %}\n            {%- set content_parts = content.split('<tool_sep>') %}\n            {%- set processed_content = content_parts[0] %}\n            {%- set tool_calls_count = message.tool_calls|length %}\n            {%- set tool_sep_count = content_parts|length - 1 %}\n            {%- set min_count = [tool_calls_count, tool_sep_count]|min %}\n            \n            {%- for i in range(1, content_parts|length) %}\n                {%- set tool_index = i - 1 %}\n                {%- if tool_index < tool_calls_count %}\n                    {%- set tool_call = message.tool_calls[tool_index] %}\n                    {%- if tool_call.function %}\n                        {%- set tool_call = tool_call.function %}\n                    {%- endif %}\n                    {%- set single_tool_xml %}\n                        {{- '<function name=\"' ~ tool_call.name ~ '\">' }}\n                        {%- if tool_call.arguments %}\n                            {%- set args_dict = tool_call.arguments %}\n                            {%- for param_name, param_value in args_dict.items() %}\n                                {{- '<param name=\"' ~ param_name ~ '\">' }}\n                                {%- if param_value is string and ('<' in param_value or '&' in param_value or '\\n' in param_value) %}\n                                    {{- '<![CDATA[' + param_value + ']]>' }}\n                                {%- else %}\n                                    {{- param_value }}\n                                {%- endif %}\n                                {{- '</param>' }}\n                            {%- endfor %}\n                        {%- endif %}\n                        {{- '</function>' }}\n                    {%- endset %}\n                    {%- set processed_content = processed_content + single_tool_xml + content_parts[i] %}\n                {%- else %}\n                    {%- set processed_content = processed_content + content_parts[i] %}\n                {%- endif %}\n            {%- endfor %}\n            \n            {%- if tool_calls_count > tool_sep_count %}\n                {%- for remaining_index in range(tool_sep_count, tool_calls_count) %}\n                    {%- set tool_call = message.tool_calls[remaining_index] %}\n                    {%- if tool_call.function %}\n                        {%- set tool_call = tool_call.function %}\n                    {%- endif %}\n                    {%- set remaining_tool_xml %}\n                        {{- '<function name=\"' ~ tool_call.name ~ '\">' }}\n                        {%- if tool_call.arguments %}\n                            {%- set args_dict = tool_call.arguments %}\n                            {%- for param_name, param_value in args_dict.items() %}\n                                {{- '<param name=\"' ~ param_name ~ '\">' }}\n                                {%- if param_value is string and ('<' in param_value or '&' in param_value or '\\n' in param_value) %}\n                                    {{- '<![CDATA[' + param_value + ']]>' }}\n                                {%- else %}\n                                    {{- param_value }}\n                                {%- endif %}\n                                {{- '</param>' }}\n                            {%- endfor %}\n                        {%- endif %}\n                        {{- '</function>' }}\n                    {%- endset %}\n                    {%- set processed_content = processed_content + remaining_tool_xml %}\n                {%- endfor %}\n            {%- endif %}\n            \n            {%- set content = processed_content %}\n        {%- endif %}\n        \n        {%- if reasoning_content %}\n            {{- '<|im_start|>' + message.role + '\\n<think>\\n' + reasoning_content.strip('\\n') + '\\n</think>\\n\\n' + content.lstrip('\\n') }}\n        {%- elif '<think>' not in content and '</think>' not in content %}\n            {{- '<|im_start|>' + message.role + '\\n<think>\\n\\n</think>\\n\\n' + content.lstrip('\\n') }}\n        {%- else %}\n            {{- '<|im_start|>' + message.role + '\\n' + content }}\n        {%- endif %}\n        \n        {%- if message.tool_calls and not has_tool_sep %}\n            {%- for tool_call in message.tool_calls %}\n                {%- if (loop.first and content) or (not loop.first) %}\n                    {{- '\\n' }}\n                {%- endif %}\n                {%- if tool_call.function %}\n                    {%- set tool_call = tool_call.function %}\n                {%- endif %}\n                {{- '<function name=\"' ~ tool_call.name ~ '\">' }}\n                {%- if tool_call.arguments %}\n                    {%- set args_dict = tool_call.arguments %}\n                    {%- for param_name, param_value in args_dict.items() %}\n                        {{- '<param name=\"' ~ param_name ~ '\">' }}\n                        {%- if param_value is string and ('<' in param_value or '&' in param_value or '\\n' in param_value) %}\n                            {{- '<![CDATA[' + param_value + ']]>' }}\n                        {%- else %}\n                            {{- param_value }}\n                        {%- endif %}\n                        {{- '</param>' }}\n                    {%- endfor %}\n                {%- endif %}\n                {{- '</function>' }}\n            {%- endfor %}\n        {%- endif %}\n        {{- '<|im_end|>\\n' }}\n    {%- elif message.role == \"tool\" %}\n        {%- if loop.first or (messages[loop.index0 - 1].role != \"tool\") %}\n            {{- '<|im_start|>user' }}\n        {%- endif %}\n        {{- '\\n<tool_response>\\n' }}\n        {%- if message.content is string %}\n            {{- content }}\n        {%- else %}\n            {{- message.content | tojson(ensure_ascii=False) }}\n        {%- endif %}\n        {{- '\\n</tool_response>' }}\n        {%- if loop.last or (messages[loop.index0 + 1].role != \"tool\") %}\n            {{- '<|im_end|>\\n' }}\n        {%- endif %}\n    {%- endif %}\n{%- endfor %}\n{%- if add_generation_prompt %}\n    {{- '<|im_start|>assistant\\n' }}\n    {%- if enable_thinking is defined %}\n        {%- if enable_thinking is false %}\n            {{- '<think>\\n\\n</think>\\n\\n' }}\n        {%- elif enable_thinking is true %}\n            {{- '<think>\\n' }}\n        {%- endif %}\n    {%- endif %}\n{%- endif %}",
+      "chat_template_caps": {
+        "supports_object_arguments": true,
+        "supports_parallel_tool_calls": true,
+        "supports_preserve_reasoning": true,
+        "supports_reasoning_effort": false,
+        "supports_string_content": true,
+        "supports_system_role": true,
+        "supports_tool_calls": true,
+        "supports_tools": true,
+        "supports_typed_content": false,
+        "reasoning_effort_levels": [],
+        "reasoning_effort_rejected": []
+      },
+      "bos_token": "<s>",
+      "eos_token": "</s>",
+      "build_info": "b13562-d0a75b311",
+      "is_sleeping": false,
+      "cors_proxy_enabled": false
+    }
+  },
+  "results": [
+    {
+      "prompt": "p512",
+      "target_tokens": 512,
+      "text_sha256": "1f5a325b57f3b47baa0cab88404b705f4abadbd5b8d48be79f8a8982d431e522",
+      "runs": [
+        {
+          "ttft_ms": 90.99860000424087,
+          "e2e_ms": 3214.580300002126,
+          "decode_ms": 3123.368600005051,
+          "output_tokens": 256,
+          "prompt_tokens": 512,
+          "decode_tok_s_client": 81.64262136706748,
+          "decode_tok_s_server": 81.95561463189443,
+          "prefill_tok_s_server": 6687.128583556455,
+          "server_prompt_ms": 76.565,
+          "server_predicted_ms": 3123.642,
+          "server_prompt_n": 512,
+          "server_predicted_n": 256,
+          "text_head": " , Du Fu had become a major figure in Chinese poetry , and his works were widely read and appreciated . \n Du Fu's influence on later poets is also significant . He is often cited as a model for later poets , and his works are frequently referenced in later poetry . His poems are also frequently quoted in modern Chinese literature and poetry . \n Du Fu's works are also important for their historical"
+        },
+        {
+          "ttft_ms": 96.78010002244264,
+          "e2e_ms": 3200.5121000111103,
+          "decode_ms": 3103.526499995496,
+          "output_tokens": 256,
+          "prompt_tokens": 512,
+          "decode_tok_s_client": 82.16459566250523,
+          "decode_tok_s_server": 82.48467025625345,
+          "prefill_tok_s_server": 6646.329590445902,
+          "server_prompt_ms": 77.035,
+          "server_predicted_ms": 3103.607,
+          "server_prompt_n": 512,
+          "server_predicted_n": 256,
+          "text_head": " , Du Fu had become a major figure in Chinese poetry , and his works were widely read and appreciated . \n Du Fu's influence on later poets is also significant . He is often cited as a model for later poets , and his works are frequently referenced in later poetry . His poems are also frequently quoted in modern Chinese literature and poetry . \n Du Fu's works are also important for their historical"
+        },
+        {
+          "ttft_ms": 82.43180002318695,
+          "e2e_ms": 3256.517800007714,
+          "decode_ms": 3173.9424999977928,
+          "output_tokens": 256,
+          "prompt_tokens": 512,
+          "decode_tok_s_client": 80.34172011628355,
+          "decode_tok_s_server": 80.65570568228898,
+          "prefill_tok_s_server": 6391.291864834164,
+          "server_prompt_ms": 80.109,
+          "server_predicted_ms": 3173.985,
+          "server_prompt_n": 512,
+          "server_predicted_n": 256,
+          "text_head": " , Du Fu had become a major figure in Chinese poetry , and his works were widely read and appreciated . \n Du Fu's influence on later poets is also significant . He is often cited as a model for later poets , and his works are frequently referenced in later poetry . His poems are also frequently quoted in modern Chinese literature and poetry . \n Du Fu's works are also important for their historical"
+        }
+      ],
+      "gpu_state": {
+        "backend": "pynvml",
+        "peak_used_mib": 3496.8359375,
+        "used_mib": {
+          "n": 157,
+          "min": 3496.8359375,
+          "median": 3496.8359375,
+          "max": 3496.8359375
+        },
+        "util_pct": {
+          "n": 157,
+          "min": 76.0,
+          "median": 97.0,
+          "max": 98.0
+        },
+        "sm_clock_mhz": {
+          "n": 157,
+          "min": 2220.0,
+          "median": 2550.0,
+          "max": 2550.0
+        },
+        "temp_c": {
+          "n": 157,
+          "min": 56.0,
+          "median": 57.0,
+          "max": 61.0
+        },
+        "power_w": {
+          "n": 157,
+          "min": 67.137,
+          "median": 78.521,
+          "max": 79.609
+        }
+      },
+      "summary": {
+        "ttft_ms": {
+          "n": 3,
+          "median": 90.99860000424087,
+          "mean": 90.07016668329015,
+          "std": 7.219066389828319,
+          "min": 82.43180002318695,
+          "max": 96.78010002244264,
+          "cv": 0.08014936194369897
+        },
+        "e2e_ms": {
+          "n": 3,
+          "median": 3214.580300002126,
+          "mean": 3223.87006667365,
+          "std": 29.13562135318058,
+          "min": 3200.5121000111103,
+          "max": 3256.517800007714,
+          "cv": 0.009037467624507075
+        },
+        "decode_ms": {
+          "n": 3,
+          "median": 3123.368600005051,
+          "mean": 3133.61253333278,
+          "std": 36.3084961351758,
+          "min": 3103.526499995496,
+          "max": 3173.9424999977928,
+          "cv": 0.011586785458941089
+        },
+        "output_tokens": {
+          "n": 3,
+          "median": 256.0,
+          "mean": 256.0,
+          "std": 0.0,
+          "min": 256.0,
+          "max": 256.0,
+          "cv": 0.0
+        },
+        "prompt_tokens": {
+          "n": 3,
+          "median": 512.0,
+          "mean": 512.0,
+          "std": 0.0,
+          "min": 512.0,
+          "max": 512.0,
+          "cv": 0.0
+        },
+        "decode_tok_s_client": {
+          "n": 3,
+          "median": 81.64262136706748,
+          "mean": 81.38297904861876,
+          "std": 0.9387648344502038,
+          "min": 80.34172011628355,
+          "max": 82.16459566250523,
+          "cv": 0.011535149553684673
+        },
+        "decode_tok_s_server": {
+          "n": 3,
+          "median": 81.95561463189443,
+          "mean": 81.69866352347896,
+          "std": 0.9411672313097262,
+          "min": 80.65570568228898,
+          "max": 82.48467025625345,
+          "cv": 0.011519983200695187
+        },
+        "prefill_tok_s_server": {
+          "n": 3,
+          "median": 6646.329590445902,
+          "mean": 6574.916679612174,
+          "std": 160.32683465784052,
+          "min": 6391.291864834164,
+          "max": 6687.128583556455,
+          "cv": 0.024384618462921344
+        }
+      }
+    },
+    {
+      "prompt": "p2048",
+      "target_tokens": 2048,
+      "text_sha256": "22f09af8315ab89efe254816b58678de7993c03a8990ffe5c20a9c55ecb66f3c",
+      "runs": [
+        {
+          "ttft_ms": 458.7967999977991,
+          "e2e_ms": 3757.3748000140768,
+          "decode_ms": 3298.4158000035677,
+          "output_tokens": 256,
+          "prompt_tokens": 2048,
+          "decode_tok_s_client": 77.30984068161575,
+          "decode_tok_s_server": 77.61160002376855,
+          "prefill_tok_s_server": 4493.021337463637,
+          "server_prompt_ms": 455.818,
+          "server_predicted_ms": 3298.476,
+          "server_prompt_n": 2048,
+          "server_predicted_n": 256,
+          "text_head": " much of the ship's firepower as possible forward of the waterline . The magazine was located in the forward superstructure and was 1 @,@ 500 metres ( 1 @,@ 600 yd ) long and 1 @,@ 500 metres ( 1 @,@ 600 yd ) wide . The magazine was 1 @,@ 500 metres ( 1 @,@ 600 yd ) long and 1 @,@ 500 metres ( 1 @,@ 600 yd ) wide . The magazine was 1 @,@ 500 metres ( 1 @,@ 600 yd ) long and 1 @,@ 500 metres ( 1 @,"
+        },
+        {
+          "ttft_ms": 470.82960000261664,
+          "e2e_ms": 3812.2549999970943,
+          "decode_ms": 3341.1404000071343,
+          "output_tokens": 256,
+          "prompt_tokens": 2048,
+          "decode_tok_s_client": 76.32124648202617,
+          "decode_tok_s_server": 76.61881183377548,
+          "prefill_tok_s_server": 4500.673562718249,
+          "server_prompt_ms": 455.043,
+          "server_predicted_ms": 3341.216,
+          "server_prompt_n": 2048,
+          "server_predicted_n": 256,
+          "text_head": " much of the ship's firepower as possible forward of the waterline . The magazine was located in the forward superstructure and was 1 @,@ 500 metres ( 1 @,@ 600 yd ) long and 1 @,@ 500 metres ( 1 @,@ 600 yd ) wide . The magazine was 1 @,@ 500 metres ( 1 @,@ 600 yd ) long and 1 @,@ 500 metres ( 1 @,@ 600 yd ) wide . The magazine was 1 @,@ 500 metres ( 1 @,@ 600 yd ) long and 1 @,@ 500 metres ( 1 @,"
+        },
+        {
+          "ttft_ms": 475.1996999839321,
+          "e2e_ms": 3808.417299995199,
+          "decode_ms": 3332.9500000108965,
+          "output_tokens": 256,
+          "prompt_tokens": 2048,
+          "decode_tok_s_client": 76.50879851157873,
+          "decode_tok_s_server": 76.80657464278943,
+          "prefill_tok_s_server": 4447.7744839343695,
+          "server_prompt_ms": 460.455,
+          "server_predicted_ms": 3333.048,
+          "server_prompt_n": 2048,
+          "server_predicted_n": 256,
+          "text_head": " much of the ship's firepower as possible forward of the waterline . The magazine was located in the forward superstructure and was 1 @,@ 500 metres ( 1 @,@ 600 yd ) long and 1 @,@ 500 metres ( 1 @,@ 600 yd ) wide . The magazine was 1 @,@ 500 metres ( 1 @,@ 600 yd ) long and 1 @,@ 500 metres ( 1 @,@ 600 yd ) wide . The magazine was 1 @,@ 500 metres ( 1 @,@ 600 yd ) long and 1 @,@ 500 metres ( 1 @,"
+        }
+      ],
+      "gpu_state": {
+        "backend": "pynvml",
+        "peak_used_mib": 3520.8359375,
+        "used_mib": {
+          "n": 185,
+          "min": 3520.8359375,
+          "median": 3520.8359375,
+          "max": 3520.8359375
+        },
+        "util_pct": {
+          "n": 185,
+          "min": 77.0,
+          "median": 97.0,
+          "max": 100.0
+        },
+        "sm_clock_mhz": {
+          "n": 185,
+          "min": 2070.0,
+          "median": 2490.0,
+          "max": 2550.0
+        },
+        "temp_c": {
+          "n": 185,
+          "min": 58.0,
+          "median": 59.0,
+          "max": 62.0
+        },
+        "power_w": {
+          "n": 185,
+          "min": 62.086,
+          "median": 79.351,
+          "max": 80.326
+        }
+      },
+      "summary": {
+        "ttft_ms": {
+          "n": 3,
+          "median": 470.82960000261664,
+          "mean": 468.27536666144925,
+          "std": 8.494519583803347,
+          "min": 458.7967999977991,
+          "max": 475.1996999839321,
+          "cv": 0.018140009465722466
+        },
+        "e2e_ms": {
+          "n": 3,
+          "median": 3808.417299995199,
+          "mean": 3792.68236666879,
+          "std": 30.637398431229418,
+          "min": 3757.3748000140768,
+          "max": 3812.2549999970943,
+          "cv": 0.00807802907527398
+        },
+        "decode_ms": {
+          "n": 3,
+          "median": 3332.9500000108965,
+          "mean": 3324.168733340533,
+          "std": 22.675556103836136,
+          "min": 3298.4158000035677,
+          "max": 3341.1404000071343,
+          "cv": 0.006821421511010048
+        },
+        "output_tokens": {
+          "n": 3,
+          "median": 256.0,
+          "mean": 256.0,
+          "std": 0.0,
+          "min": 256.0,
+          "max": 256.0,
+          "cv": 0.0
+        },
+        "prompt_tokens": {
+          "n": 3,
+          "median": 2048.0,
+          "mean": 2048.0,
+          "std": 0.0,
+          "min": 2048.0,
+          "max": 2048.0,
+          "cv": 0.0
+        },
+        "decode_tok_s_client": {
+          "n": 3,
+          "median": 76.50879851157873,
+          "mean": 76.71329522507355,
+          "std": 0.5250655218524443,
+          "min": 76.32124648202617,
+          "max": 77.30984068161575,
+          "cv": 0.006844517893696579
+        },
+        "decode_tok_s_server": {
+          "n": 3,
+          "median": 76.80657464278943,
+          "mean": 77.01232883344449,
+          "std": 0.5274070418344015,
+          "min": 76.61881183377548,
+          "max": 77.61160002376855,
+          "cv": 0.00684834558080994
+        },
+        "prefill_tok_s_server": {
+          "n": 3,
+          "median": 4493.021337463637,
+          "mean": 4480.489794705419,
+          "std": 28.58947021145304,
+          "min": 4447.7744839343695,
+          "max": 4500.673562718249,
+          "cv": 0.006380880555790381
+        }
+      }
+    },
+    {
+      "prompt": "p4096",
+      "target_tokens": 4096,
+      "text_sha256": "adb640d62556f9b0fe44493813ea62cce65a1fe10f56da4caf56ffc70a5c04d6",
+      "runs": [
+        {
+          "ttft_ms": 1280.1863999920897,
+          "e2e_ms": 4785.699100000784,
+          "decode_ms": 3505.266300024232,
+          "output_tokens": 256,
+          "prompt_tokens": 4096,
+          "decode_tok_s_client": 72.74768253648436,
+          "decode_tok_s_server": 73.02974450144505,
+          "prefill_tok_s_server": 3213.332820790012,
+          "server_prompt_ms": 1274.689,
+          "server_predicted_ms": 3505.421,
+          "server_prompt_n": 4096,
+          "server_predicted_n": 256,
+          "text_head": "-@ positions . The North Korean infantry and artillery fire was directed at the river road and the ferry site . The North Korean infantry and artillery fire was directed at the river road and the ferry site . The North Korean infantry and artillery fire was directed at the river road and the ferry site . The North Korean infantry and artillery fire was directed at the river road and the ferry site"
+        },
+        {
+          "ttft_ms": 1249.2643999867141,
+          "e2e_ms": 4749.772600014694,
+          "decode_ms": 3500.2882000117097,
+          "output_tokens": 256,
+          "prompt_tokens": 4096,
+          "decode_tok_s_client": 72.851144085549,
+          "decode_tok_s_server": 73.13136507120309,
+          "prefill_tok_s_server": 3291.030415516694,
+          "server_prompt_ms": 1244.595,
+          "server_predicted_ms": 3500.55,
+          "server_prompt_n": 4096,
+          "server_predicted_n": 256,
+          "text_head": "-@ positions . The North Korean infantry and artillery fire was directed at the river road and the ferry site . The North Korean infantry and artillery fire was directed at the river road and the ferry site . The North Korean infantry and artillery fire was directed at the river road and the ferry site . The North Korean infantry and artillery fire was directed at the river road and the ferry site"
+        },
+        {
+          "ttft_ms": 1291.1336999968626,
+          "e2e_ms": 4819.046899996465,
+          "decode_ms": 3527.550099999644,
+          "output_tokens": 256,
+          "prompt_tokens": 4096,
+          "decode_tok_s_client": 72.28812994038717,
+          "decode_tok_s_server": 72.57274638234782,
+          "prefill_tok_s_server": 3256.086082775814,
+          "server_prompt_ms": 1257.952,
+          "server_predicted_ms": 3527.495,
+          "server_prompt_n": 4096,
+          "server_predicted_n": 256,
+          "text_head": "-@ positions . The North Korean infantry and artillery fire was directed at the river road and the ferry site . The North Korean infantry and artillery fire was directed at the river road and the ferry site . The North Korean infantry and artillery fire was directed at the river road and the ferry site . The North Korean infantry and artillery fire was directed at the river road and the ferry site"
+        }
+      ],
+      "gpu_state": {
+        "backend": "pynvml",
+        "peak_used_mib": 3552.8359375,
+        "used_mib": {
+          "n": 234,
+          "min": 3552.8359375,
+          "median": 3552.8359375,
+          "max": 3552.8359375
+        },
+        "util_pct": {
+          "n": 234,
+          "min": 87.0,
+          "median": 98.0,
+          "max": 100.0
+        },
+        "sm_clock_mhz": {
+          "n": 234,
+          "min": 1815.0,
+          "median": 2445.0,
+          "max": 2550.0
+        },
+        "temp_c": {
+          "n": 234,
+          "min": 57.0,
+          "median": 61.0,
+          "max": 63.0
+        },
+        "power_w": {
+          "n": 234,
+          "min": 52.798,
+          "median": 79.327,
+          "max": 83.422
+        }
+      },
+      "summary": {
+        "ttft_ms": {
+          "n": 3,
+          "median": 1280.1863999920897,
+          "mean": 1273.5281666585554,
+          "std": 21.714249334890532,
+          "min": 1249.2643999867141,
+          "max": 1291.1336999968626,
+          "cv": 0.01705046649408919
+        },
+        "e2e_ms": {
+          "n": 3,
+          "median": 4785.699100000784,
+          "mean": 4784.839533337315,
+          "std": 34.64514829853975,
+          "min": 4749.772600014694,
+          "max": 4819.046899996465,
+          "cv": 0.007240608186995054
+        },
+        "decode_ms": {
+          "n": 3,
+          "median": 3505.266300024232,
+          "mean": 3511.0348666785285,
+          "std": 14.517577920294695,
+          "min": 3500.2882000117097,
+          "max": 3527.550099999644,
+          "cv": 0.004134842994033967
+        },
+        "output_tokens": {
+          "n": 3,
+          "median": 256.0,
+          "mean": 256.0,
+          "std": 0.0,
+          "min": 256.0,
+          "max": 256.0,
+          "cv": 0.0
+        },
+        "prompt_tokens": {
+          "n": 3,
+          "median": 4096.0,
+          "mean": 4096.0,
+          "std": 0.0,
+          "min": 4096.0,
+          "max": 4096.0,
+          "cv": 0.0
+        },
+        "decode_tok_s_client": {
+          "n": 3,
+          "median": 72.74768253648436,
+          "mean": 72.62898552080684,
+          "std": 0.29968811798457884,
+          "min": 72.28812994038717,
+          "max": 72.851144085549,
+          "cv": 0.004126288090568522
+        },
+        "decode_tok_s_server": {
+          "n": 3,
+          "median": 73.02974450144505,
+          "mean": 72.91128531833199,
+          "std": 0.29755359757942423,
+          "min": 72.57274638234782,
+          "max": 73.13136507120309,
+          "cv": 0.004081036238495863
+        },
+        "prefill_tok_s_server": {
+          "n": 3,
+          "median": 3256.086082775814,
+          "mean": 3253.48310636084,
+          "std": 38.91414487356249,
+          "min": 3213.332820790012,
+          "max": 3291.030415516694,
+          "cv": 0.011960764387398227
+        }
+      }
+    }
+  ],
+  "failures": []
+}

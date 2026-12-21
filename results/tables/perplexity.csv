@@ -1,0 +1,7 @@
+config_id,ppl,ppl_stderr,backend,kv_k,kv_v,fa,ctx,windows_or_chunks,scored_tokens,source_file
+HF-bf16,11.438249750913574,,hf,,,,2048,64,65472,perplexity__HF-bf16__20261221-015926.json
+llama-f16-kvf16f16-faon,11.3578,0.12609,llama.cpp,f16,f16,on,2048,64,,perplexity__llama-f16-kvf16f16-faon__20261221-064905.json
+llama-q4_k_m-kvf16f16-faon,11.8809,0.13269,llama.cpp,f16,f16,on,2048,64,,perplexity__llama-q4_k_m-kvf16f16-faon__20261221-013509.json
+llama-q8_0-kvf16f16-faon,11.3669,0.12617,llama.cpp,f16,f16,on,2048,64,,perplexity__llama-q8_0-kvf16f16-faon__20261221-015502.json
+llama-q8_0-kvq4_0q4_0-faon,11.5469,0.12809,llama.cpp,q4_0,q4_0,on,2048,64,,perplexity__llama-q8_0-kvq4_0q4_0-faon__20261221-020042.json
+llama-q8_0-kvq8_0q8_0-faon,11.3671,0.12617,llama.cpp,q8_0,q8_0,on,2048,64,,perplexity__llama-q8_0-kvq8_0q8_0-faon__20261221-020009.json
