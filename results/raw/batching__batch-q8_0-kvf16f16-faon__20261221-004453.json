@@ -1,0 +1,1503 @@
+{
+  "experiment": "batching",
+  "config_id": "batch-q8_0-kvf16f16-faon",
+  "meta": {
+    "created_at": "2026-12-21T00:44:02-08:00",
+    "model": "openbmb/MiniCPM5-2B",
+    "model_revision": "d51d4c66ed6602a87bb6db31e61f0517e04cac22",
+    "gguf_revision": "8ad02b786ab81e33d465e1c80562640c55ab2877",
+    "core_commit": "d640322e13d700dc06ecbc81522b24a605695f8b",
+    "core_dirty": true,
+    "versions": {
+      "python": "3.12.4",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "torch": "2.16.0+cpu",
+      "transformers": "5.27.1",
+      "tokenizers": "0.23.3",
+      "accelerate": "1.16.0",
+      "safetensors": "0.8.0",
+      "numpy": "2.5.5",
+      "requests": "2.34.2"
+    },
+    "machine": "i9-14900HX (24C/32T), 32GB RAM, RTX 4060 Laptop 8GB, Windows 11 x64",
+    "model_key": "q8_0",
+    "model_file": "D:\\Lenovo\\计组实验三\\计组期末实验\\work\\models\\MiniCPM5-2B-GGUF\\MiniCPM5-2B-Q8_0.gguf",
+    "kv_k": "f16",
+    "kv_v": "f16",
+    "flash_attn": "on",
+    "ctx_size": 32768,
+    "parallel": 16,
+    "prompt": "p512",
+    "max_new_tokens": 128,
+    "warmup": 1,
+    "reps": 3,
+    "prompts_sha256": "0062b05e33640e37516cf9c59d788ba07b007f510f4b99fa289de18dce6b08d3",
+    "idle_gpu_mib_before": 1537.546875,
+    "started_at": "2026-12-21T00:44:02-08:00",
+    "idle_gpu_mib_after": 1537.546875,
+    "finished_at": "2026-12-21T00:44:53-08:00"
+  },
+  "server": {
+    "command": [
+      "D:\\Lenovo\\计组实验三\\计组期末实验\\work\\tools\\llama-b13562\\llama-server.exe",
+      "-m",
+      "D:\\Lenovo\\计组实验三\\计组期末实验\\work\\models\\MiniCPM5-2B-GGUF\\MiniCPM5-2B-Q8_0.gguf",
+      "-a",
+      "MiniCPM5-2B",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "24118",
+      "-ngl",
+      "99",
+      "-c",
+      "32768",
+      "--parallel",
+      "16",
+      "-fa",
+      "on",
+      "-ctk",
+      "f16",
+      "-ctv",
+      "f16",
+      "--no-webui"
+    ],
+    "base_url": "http://127.0.0.1:24118",
+    "props": {
+      "default_generation_settings": {
+        "params": {
+          "seed": 4294967295,
+          "temperature": 1.0,
+          "dynatemp_range": 0.0,
+          "dynatemp_exponent": 1.0,
+          "top_k": 40,
+          "top_p": 0.949999988079071,
+          "min_p": 0.05000000074505806,
+          "top_n_sigma": -1.0,
+          "xtc_probability": 0.0,
+          "xtc_threshold": 0.10000000149011612,
+          "typical_p": 1.0,
+          "repeat_last_n": 64,
+          "repeat_penalty": 1.0,
+          "presence_penalty": 0.0,
+          "frequency_penalty": 0.0,
+          "dry_multiplier": 0.0,
+          "dry_base": 1.75,
+          "dry_allowed_length": 2,
+          "dry_penalty_last_n": 64,
+          "mirostat": 0,
+          "mirostat_tau": 5.0,
+          "mirostat_eta": 0.10000000149011612,
+          "adaptive_target": -1.0,
+          "adaptive_decay": 0.8999999761581421,
+          "max_tokens": -1,
+          "n_predict": -1,
+          "n_keep": 0,
+          "n_discard": 0,
+          "ignore_eos": false,
+          "stream": false,
+          "n_probs": 0,
+          "min_keep": 0,
+          "chat_format": "Content-only",
+          "reasoning_format": "none",
+          "reasoning_in_content": false,
+          "generation_prompt": "",
+          "samplers": [
+            "penalties",
+            "dry",
+            "top_n_sigma",
+            "top_k",
+            "typ_p",
+            "top_p",
+            "min_p",
+            "xtc",
+            "temperature"
+          ],
+          "speculative.types": "none",
+          "timings_per_token": false,
+          "post_sampling_probs": false,
+          "backend_sampling": false,
+          "lora": []
+        },
+        "n_ctx": 2048
+      },
+      "total_slots": 16,
+      "model_alias": "MiniCPM5-2B",
+      "model_ftype": "Q8_0",
+      "model_path": "D:\\Lenovo\\计组实验三\\计组期末实验\\work\\models\\MiniCPM5-2B-GGUF\\MiniCPM5-2B-Q8_0.gguf",
+      "modalities": {
+        "vision": false,
+        "video": false,
+        "audio": false
+      },
+      "media_marker": "<__media_eh7lVLfSEaz4MjdksJtGaSnOqv2xzDLo__>",
+      "endpoint_slots": true,
+      "endpoint_props": false,
+      "endpoint_metrics": false,
+      "ui": false,
+      "ui_settings": {},
+      "chat_template": "{{- bos_token }}{%- if tools %}\n    {%- set tool_definitions %}\n        {{- \"# Tools\\n\\nYou are provided with function signatures within <tools></tools> XML tags:\\n<tools>\" }}\n        {%- for tool in tools %}\n            {{- \"\\n\" }}\n            {{- tool | tojson(ensure_ascii=False) }}\n        {%- endfor %}\n        {{- '\\n</tools>\\n\\nTool usage guidelines:\\n- You may call zero or more functions. If no function calls are needed, just answer normally and do not include any <function ... </function>.\\n- When calling a function, return an XML object within <function ... </function> using:\\n<function name=\"function-name\"><param name=\"param-name\">param-value</param></function>\\n- param-value may be multi-line. If it contains <, & or newline characters, wrap it in a CDATA block: <param name=\"param-name\"><![CDATA[...multi-line value...]]></param>' }}\n    {%- endset %}\n    \n    {{- '<|im_start|>system\\n' }}\n    {%- if messages[0].role == 'system' %}\n        {%- if '<tool_def_sep>' in messages[0].content %}\n            {{- messages[0].content.replace('<tool_def_sep>', tool_definitions) }}\n        {%- else %}\n            {{- messages[0].content + '\\n\\n' + tool_definitions }}\n        {%- endif %}\n    {%- else %}\n        {{- tool_definitions.lstrip() }}\n    {%- endif %}\n    {{- '<|im_end|>\\n' }}\n{%- else %}\n    {%- if messages[0].role == 'system' %}\n        {{- '<|im_start|>system\\n' + messages[0].content + '<|im_end|>\\n' }}\n    {%- endif %}\n{%- endif %}\n{%- set ns = namespace(multi_step_tool=true, last_query_index=messages|length - 1) %}\n{%- for message in messages[::-1] %}\n    {%- set index = (messages|length - 1) - loop.index0 %}\n    {%- if ns.multi_step_tool and message.role == \"user\" and message.content is string and not(message.content.startswith('<tool_response>') and message.content.endswith('</tool_response>')) %}\n        {%- set ns.multi_step_tool = false %}\n        {%- set ns.last_query_index = index %}\n    {%- endif %}\n{%- endfor %}\n{%- for message in messages %}\n    {%- if message.content is string %}\n        {%- set content = message.content %}\n    {%- else %}\n        {%- set content = '' %}\n    {%- endif %}\n    {%- if (message.role == \"user\") or (message.role == \"system\" and not loop.first) %}\n        {{- '<|im_start|>' + message.role + '\\n' + content + '<|im_end|>' + '\\n' }}\n    {%- elif message.role == \"assistant\" %}\n        {%- set reasoning_content = '' %}\n        {%- if message.reasoning_content is string %}\n            {%- set reasoning_content = message.reasoning_content %}\n        {%- else %}\n            {%- if '</think>' in content %}\n                {%- set reasoning_content = content.split('</think>')[0].rstrip('\\n').split('<think>')[-1].lstrip('\\n') %}\n                {%- set content = content.split('</think>')[-1].lstrip('\\n') %}\n            {%- endif %}\n        {%- endif %}\n        \n        {%- if message.tool_calls %}\n            {%- set content_parts = content.split('<tool_sep>') %}\n            {%- set processed_content = content_parts[0] %}\n            {%- set tool_calls_count = message.tool_calls|length %}\n            {%- set tool_sep_count = content_parts|length - 1 %}\n            {%- set min_count = [tool_calls_count, tool_sep_count]|min %}\n            \n            {%- for i in range(1, content_parts|length) %}\n                {%- set tool_index = i - 1 %}\n                {%- if tool_index < tool_calls_count %}\n                    {%- set tool_call = message.tool_calls[tool_index] %}\n                    {%- if tool_call.function %}\n                        {%- set tool_call = tool_call.function %}\n                    {%- endif %}\n                    {%- set single_tool_xml %}\n                        {{- '<function name=\"' ~ tool_call.name ~ '\">' }}\n                        {%- if tool_call.arguments %}\n                            {%- set args_dict = tool_call.arguments %}\n                            {%- for param_name, param_value in args_dict.items() %}\n                                {{- '<param name=\"' ~ param_name ~ '\">' }}\n                                {%- if param_value is string and ('<' in param_value or '&' in param_value or '\\n' in param_value) %}\n                                    {{- '<![CDATA[' + param_value + ']]>' }}\n                                {%- else %}\n                                    {{- param_value }}\n                                {%- endif %}\n                                {{- '</param>' }}\n                            {%- endfor %}\n                        {%- endif %}\n                        {{- '</function>' }}\n                    {%- endset %}\n                    {%- set processed_content = processed_content + single_tool_xml + content_parts[i] %}\n                {%- else %}\n                    {%- set processed_content = processed_content + content_parts[i] %}\n                {%- endif %}\n            {%- endfor %}\n            \n            {%- if tool_calls_count > tool_sep_count %}\n                {%- for remaining_index in range(tool_sep_count, tool_calls_count) %}\n                    {%- set tool_call = message.tool_calls[remaining_index] %}\n                    {%- if tool_call.function %}\n                        {%- set tool_call = tool_call.function %}\n                    {%- endif %}\n                    {%- set remaining_tool_xml %}\n                        {{- '<function name=\"' ~ tool_call.name ~ '\">' }}\n                        {%- if tool_call.arguments %}\n                            {%- set args_dict = tool_call.arguments %}\n                            {%- for param_name, param_value in args_dict.items() %}\n                                {{- '<param name=\"' ~ param_name ~ '\">' }}\n                                {%- if param_value is string and ('<' in param_value or '&' in param_value or '\\n' in param_value) %}\n                                    {{- '<![CDATA[' + param_value + ']]>' }}\n                                {%- else %}\n                                    {{- param_value }}\n                                {%- endif %}\n                                {{- '</param>' }}\n                            {%- endfor %}\n                        {%- endif %}\n                        {{- '</function>' }}\n                    {%- endset %}\n                    {%- set processed_content = processed_content + remaining_tool_xml %}\n                {%- endfor %}\n            {%- endif %}\n            \n            {%- set content = processed_content %}\n        {%- endif %}\n        \n        {%- if reasoning_content %}\n            {{- '<|im_start|>' + message.role + '\\n<think>\\n' + reasoning_content.strip('\\n') + '\\n</think>\\n\\n' + content.lstrip('\\n') }}\n        {%- elif '<think>' not in content and '</think>' not in content %}\n            {{- '<|im_start|>' + message.role + '\\n<think>\\n\\n</think>\\n\\n' + content.lstrip('\\n') }}\n        {%- else %}\n            {{- '<|im_start|>' + message.role + '\\n' + content }}\n        {%- endif %}\n        \n        {%- if message.tool_calls and not has_tool_sep %}\n            {%- for tool_call in message.tool_calls %}\n                {%- if (loop.first and content) or (not loop.first) %}\n                    {{- '\\n' }}\n                {%- endif %}\n                {%- if tool_call.function %}\n                    {%- set tool_call = tool_call.function %}\n                {%- endif %}\n                {{- '<function name=\"' ~ tool_call.name ~ '\">' }}\n                {%- if tool_call.arguments %}\n                    {%- set args_dict = tool_call.arguments %}\n                    {%- for param_name, param_value in args_dict.items() %}\n                        {{- '<param name=\"' ~ param_name ~ '\">' }}\n                        {%- if param_value is string and ('<' in param_value or '&' in param_value or '\\n' in param_value) %}\n                            {{- '<![CDATA[' + param_value + ']]>' }}\n                        {%- else %}\n                            {{- param_value }}\n                        {%- endif %}\n                        {{- '</param>' }}\n                    {%- endfor %}\n                {%- endif %}\n                {{- '</function>' }}\n            {%- endfor %}\n        {%- endif %}\n        {{- '<|im_end|>\\n' }}\n    {%- elif message.role == \"tool\" %}\n        {%- if loop.first or (messages[loop.index0 - 1].role != \"tool\") %}\n            {{- '<|im_start|>user' }}\n        {%- endif %}\n        {{- '\\n<tool_response>\\n' }}\n        {%- if message.content is string %}\n            {{- content }}\n        {%- else %}\n            {{- message.content | tojson(ensure_ascii=False) }}\n        {%- endif %}\n        {{- '\\n</tool_response>' }}\n        {%- if loop.last or (messages[loop.index0 + 1].role != \"tool\") %}\n            {{- '<|im_end|>\\n' }}\n        {%- endif %}\n    {%- endif %}\n{%- endfor %}\n{%- if add_generation_prompt %}\n    {{- '<|im_start|>assistant\\n' }}\n    {%- if enable_thinking is defined %}\n        {%- if enable_thinking is false %}\n            {{- '<think>\\n\\n</think>\\n\\n' }}\n        {%- elif enable_thinking is true %}\n            {{- '<think>\\n' }}\n        {%- endif %}\n    {%- endif %}\n{%- endif %}",
+      "chat_template_caps": {
+        "supports_object_arguments": true,
+        "supports_parallel_tool_calls": true,
+        "supports_preserve_reasoning": true,
+        "supports_reasoning_effort": false,
+        "supports_string_content": true,
+        "supports_system_role": true,
+        "supports_tool_calls": true,
+        "supports_tools": true,
+        "supports_typed_content": false,
+        "reasoning_effort_levels": [],
+        "reasoning_effort_rejected": []
+      },
+      "bos_token": "<s>",
+      "eos_token": "</s>",
+      "build_info": "b13562-d0a75b311",
+      "is_sleeping": false,
+      "cors_proxy_enabled": false
+    }
+  },
+  "results": [
+    {
+      "concurrency": 1,
+      "reps": [
+        {
+          "makespan_s": 1.6012362000183202,
+          "aggregate_tok_s": 79.9382377181677,
+          "n_ok": 1,
+          "n_failed": 0,
+          "total_output_tokens": 128,
+          "latency": {
+            "ttft_ms": {
+              "n": 1,
+              "median": 80.02120000310242,
+              "mean": 80.02120000310242,
+              "std": 0.0,
+              "min": 80.02120000310242,
+              "max": 80.02120000310242,
+              "cv": 0.0
+            },
+            "e2e_ms": {
+              "n": 1,
+              "median": 1600.1441999978852,
+              "mean": 1600.1441999978852,
+              "std": 0.0,
+              "min": 1600.1441999978852,
+              "max": 1600.1441999978852,
+              "cv": 0.0
+            },
+            "decode_tok_s_client": {
+              "n": 1,
+              "median": 83.55632564798796,
+              "mean": 83.55632564798796,
+              "std": 0.0,
+              "min": 83.55632564798796,
+              "max": 83.55632564798796,
+              "cv": 0.0
+            },
+            "output_tokens": {
+              "n": 1,
+              "median": 128.0,
+              "mean": 128.0,
+              "std": 0.0,
+              "min": 128.0,
+              "max": 128.0,
+              "cv": 0.0
+            }
+          },
+          "peak_gpu_mib": 5320.1640625,
+          "gpu_state": {
+            "backend": "pynvml",
+            "peak_used_mib": 5320.1640625,
+            "used_mib": {
+              "n": 26,
+              "min": 5320.1640625,
+              "median": 5320.1640625,
+              "max": 5320.1640625
+            },
+            "util_pct": {
+              "n": 26,
+              "min": 94.0,
+              "median": 96.0,
+              "max": 97.0
+            },
+            "sm_clock_mhz": {
+              "n": 26,
+              "min": 2415.0,
+              "median": 2460.0,
+              "max": 2550.0
+            },
+            "temp_c": {
+              "n": 26,
+              "min": 52.0,
+              "median": 54.0,
+              "max": 54.0
+            },
+            "power_w": {
+              "n": 26,
+              "min": 26.713,
+              "median": 76.477,
+              "max": 79.6
+            }
+          },
+          "errors": []
+        },
+        {
+          "makespan_s": 1.637008399993647,
+          "aggregate_tok_s": 78.19141306818997,
+          "n_ok": 1,
+          "n_failed": 0,
+          "total_output_tokens": 128,
+          "latency": {
+            "ttft_ms": {
+              "n": 1,
+              "median": 81.39110001502559,
+              "mean": 81.39110001502559,
+              "std": 0.0,
+              "min": 81.39110001502559,
+              "max": 81.39110001502559,
+              "cv": 0.0
+            },
+            "e2e_ms": {
+              "n": 1,
+              "median": 1636.292700015474,
+              "mean": 1636.292700015474,
+              "std": 0.0,
+              "min": 1636.292700015474,
+              "max": 1636.292700015474,
+              "cv": 0.0
+            },
+            "decode_tok_s_client": {
+              "n": 1,
+              "median": 81.73758399746875,
+              "mean": 81.73758399746875,
+              "std": 0.0,
+              "min": 81.73758399746875,
+              "max": 81.73758399746875,
+              "cv": 0.0
+            },
+            "output_tokens": {
+              "n": 1,
+              "median": 128.0,
+              "mean": 128.0,
+              "std": 0.0,
+              "min": 128.0,
+              "max": 128.0,
+              "cv": 0.0
+            }
+          },
+          "peak_gpu_mib": 5320.1640625,
+          "gpu_state": {
+            "backend": "pynvml",
+            "peak_used_mib": 5320.1640625,
+            "used_mib": {
+              "n": 27,
+              "min": 5320.1640625,
+              "median": 5320.1640625,
+              "max": 5320.1640625
+            },
+            "util_pct": {
+              "n": 27,
+              "min": 95.0,
+              "median": 96.0,
+              "max": 97.0
+            },
+            "sm_clock_mhz": {
+              "n": 27,
+              "min": 2220.0,
+              "median": 2460.0,
+              "max": 2475.0
+            },
+            "temp_c": {
+              "n": 27,
+              "min": 54.0,
+              "median": 54.0,
+              "max": 54.0
+            },
+            "power_w": {
+              "n": 27,
+              "min": 63.823,
+              "median": 69.183,
+              "max": 79.561
+            }
+          },
+          "errors": []
+        },
+        {
+          "makespan_s": 1.6066429000056814,
+          "aggregate_tok_s": 79.66922830178838,
+          "n_ok": 1,
+          "n_failed": 0,
+          "total_output_tokens": 128,
+          "latency": {
+            "ttft_ms": {
+              "n": 1,
+              "median": 85.3015000175219,
+              "mean": 85.3015000175219,
+              "std": 0.0,
+              "min": 85.3015000175219,
+              "max": 85.3015000175219,
+              "cv": 0.0
+            },
+            "e2e_ms": {
+              "n": 1,
+              "median": 1605.5933000170626,
+              "mean": 1605.5933000170626,
+              "std": 0.0,
+              "min": 1605.5933000170626,
+              "max": 1605.5933000170626,
+              "cv": 0.0
+            },
+            "decode_tok_s_client": {
+              "n": 1,
+              "median": 83.57178161363102,
+              "mean": 83.57178161363102,
+              "std": 0.0,
+              "min": 83.57178161363102,
+              "max": 83.57178161363102,
+              "cv": 0.0
+            },
+            "output_tokens": {
+              "n": 1,
+              "median": 128.0,
+              "mean": 128.0,
+              "std": 0.0,
+              "min": 128.0,
+              "max": 128.0,
+              "cv": 0.0
+            }
+          },
+          "peak_gpu_mib": 5320.1640625,
+          "gpu_state": {
+            "backend": "pynvml",
+            "peak_used_mib": 5320.1640625,
+            "used_mib": {
+              "n": 27,
+              "min": 5320.1640625,
+              "median": 5320.1640625,
+              "max": 5320.1640625
+            },
+            "util_pct": {
+              "n": 27,
+              "min": 93.0,
+              "median": 96.0,
+              "max": 97.0
+            },
+            "sm_clock_mhz": {
+              "n": 27,
+              "min": 2085.0,
+              "median": 2235.0,
+              "max": 2325.0
+            },
+            "temp_c": {
+              "n": 27,
+              "min": 53.0,
+              "median": 54.0,
+              "max": 55.0
+            },
+            "power_w": {
+              "n": 27,
+              "min": 58.091,
+              "median": 63.61,
+              "max": 71.088
+            }
+          },
+          "errors": []
+        }
+      ],
+      "summary": {
+        "aggregate_tok_s": {
+          "n": 3,
+          "median": 79.66922830178838,
+          "mean": 79.26629302938203,
+          "std": 0.9405406502402448,
+          "min": 78.19141306818997,
+          "max": 79.9382377181677,
+          "cv": 0.011865581375069602
+        },
+        "makespan_s": {
+          "n": 3,
+          "median": 1.6066429000056814,
+          "mean": 1.614962500005883,
+          "std": 0.019282748271219112,
+          "min": 1.6012362000183202,
+          "max": 1.637008399993647,
+          "cv": 0.011940059457200319
+        }
+      }
+    },
+    {
+      "concurrency": 2,
+      "reps": [
+        {
+          "makespan_s": 1.771668800007319,
+          "aggregate_tok_s": 144.49653343725555,
+          "n_ok": 2,
+          "n_failed": 0,
+          "total_output_tokens": 256,
+          "latency": {
+            "ttft_ms": {
+              "n": 2,
+              "median": 112.88970000168774,
+              "mean": 112.88970000168774,
+              "std": 58.992363127339914,
+              "min": 71.17579999612644,
+              "max": 154.60360000724904,
+              "cv": 0.5225663911451439
+            },
+            "e2e_ms": {
+              "n": 2,
+              "median": 1762.8423499991186,
+              "mean": 1762.8423499991186,
+              "std": 9.931951155502896,
+              "min": 1755.819399986649,
+              "max": 1769.8653000115883,
+              "cv": 0.005634055226497061
+            },
+            "decode_tok_s_client": {
+              "n": 2,
+              "median": 77.01981645188685,
+              "mean": 77.01981645188685,
+              "std": 2.2905364223760114,
+              "min": 75.40016261507,
+              "max": 78.6394702887037,
+              "cv": 0.029739572591774167
+            },
+            "output_tokens": {
+              "n": 2,
+              "median": 128.0,
+              "mean": 128.0,
+              "std": 0.0,
+              "min": 128.0,
+              "max": 128.0,
+              "cv": 0.0
+            }
+          },
+          "peak_gpu_mib": 5320.1640625,
+          "gpu_state": {
+            "backend": "pynvml",
+            "peak_used_mib": 5320.1640625,
+            "used_mib": {
+              "n": 29,
+              "min": 5320.1640625,
+              "median": 5320.1640625,
+              "max": 5320.1640625
+            },
+            "util_pct": {
+              "n": 29,
+              "min": 95.0,
+              "median": 95.0,
+              "max": 97.0
+            },
+            "sm_clock_mhz": {
+              "n": 29,
+              "min": 1770.0,
+              "median": 2175.0,
+              "max": 2325.0
+            },
+            "temp_c": {
+              "n": 29,
+              "min": 53.0,
+              "median": 54.0,
+              "max": 55.0
+            },
+            "power_w": {
+              "n": 29,
+              "min": 53.837,
+              "median": 65.022,
+              "max": 71.088
+            }
+          },
+          "errors": []
+        },
+        {
+          "makespan_s": 1.786791099992115,
+          "aggregate_tok_s": 143.2736037252087,
+          "n_ok": 2,
+          "n_failed": 0,
+          "total_output_tokens": 256,
+          "latency": {
+            "ttft_ms": {
+              "n": 2,
+              "median": 123.64140000136103,
+              "mean": 123.64140000136103,
+              "std": 60.08187323773539,
+              "min": 81.1571000085678,
+              "max": 166.12569999415427,
+              "cv": 0.48593653288521493
+            },
+            "e2e_ms": {
+              "n": 2,
+              "median": 1777.634099998977,
+              "mean": 1777.634099998977,
+              "std": 9.852118768250437,
+              "min": 1770.667600008892,
+              "max": 1784.6005999890622,
+              "cv": 0.005542264726051388
+            },
+            "decode_tok_s_client": {
+              "n": 2,
+              "median": 76.83888390315943,
+              "mean": 76.83888390315943,
+              "std": 2.341322992148457,
+              "min": 75.18331853846327,
+              "max": 78.49444926785557,
+              "cv": 0.03047054919614973
+            },
+            "output_tokens": {
+              "n": 2,
+              "median": 128.0,
+              "mean": 128.0,
+              "std": 0.0,
+              "min": 128.0,
+              "max": 128.0,
+              "cv": 0.0
+            }
+          },
+          "peak_gpu_mib": 5320.1640625,
+          "gpu_state": {
+            "backend": "pynvml",
+            "peak_used_mib": 5320.1640625,
+            "used_mib": {
+              "n": 30,
+              "min": 5320.1640625,
+              "median": 5320.1640625,
+              "max": 5320.1640625
+            },
+            "util_pct": {
+              "n": 30,
+              "min": 93.0,
+              "median": 94.0,
+              "max": 96.0
+            },
+            "sm_clock_mhz": {
+              "n": 30,
+              "min": 1845.0,
+              "median": 2010.0,
+              "max": 2310.0
+            },
+            "temp_c": {
+              "n": 30,
+              "min": 53.0,
+              "median": 54.0,
+              "max": 58.0
+            },
+            "power_w": {
+              "n": 30,
+              "min": 54.512,
+              "median": 60.439,
+              "max": 68.582
+            }
+          },
+          "errors": []
+        },
+        {
+          "makespan_s": 1.7738965000025928,
+          "aggregate_tok_s": 144.31507136951103,
+          "n_ok": 2,
+          "n_failed": 0,
+          "total_output_tokens": 256,
+          "latency": {
+            "ttft_ms": {
+              "n": 2,
+              "median": 116.8106999975862,
+              "mean": 116.8106999975862,
+              "std": 60.89235902791533,
+              "min": 73.75330000650138,
+              "max": 159.86809998867102,
+              "cv": 0.5212909350699347
+            },
+            "e2e_ms": {
+              "n": 2,
+              "median": 1765.3307000000495,
+              "mean": 1765.3307000000495,
+              "std": 10.330688659829796,
+              "min": 1758.025799994357,
+              "max": 1772.6356000057422,
+              "cv": 0.005851984933944392
+            },
+            "decode_tok_s_client": {
+              "n": 2,
+              "median": 77.09116163710807,
+              "mean": 77.09116163710807,
+              "std": 2.3679794587052547,
+              "min": 75.41674730414714,
+              "max": 78.76557597006901,
+              "cv": 0.03071661405041561
+            },
+            "output_tokens": {
+              "n": 2,
+              "median": 128.0,
+              "mean": 128.0,
+              "std": 0.0,
+              "min": 128.0,
+              "max": 128.0,
+              "cv": 0.0
+            }
+          },
+          "peak_gpu_mib": 5320.1640625,
+          "gpu_state": {
+            "backend": "pynvml",
+            "peak_used_mib": 5320.1640625,
+            "used_mib": {
+              "n": 29,
+              "min": 5320.1640625,
+              "median": 5320.1640625,
+              "max": 5320.1640625
+            },
+            "util_pct": {
+              "n": 29,
+              "min": 94.0,
+              "median": 94.0,
+              "max": 96.0
+            },
+            "sm_clock_mhz": {
+              "n": 29,
+              "min": 1890.0,
+              "median": 2115.0,
+              "max": 2295.0
+            },
+            "temp_c": {
+              "n": 29,
+              "min": 54.0,
+              "median": 54.0,
+              "max": 55.0
+            },
+            "power_w": {
+              "n": 29,
+              "min": 59.541,
+              "median": 61.242,
+              "max": 69.682
+            }
+          },
+          "errors": []
+        }
+      ],
+      "summary": {
+        "aggregate_tok_s": {
+          "n": 3,
+          "median": 144.31507136951103,
+          "mean": 144.02840284399176,
+          "std": 0.6599419692626786,
+          "min": 143.2736037252087,
+          "max": 144.49653343725555,
+          "cv": 0.004582026574143938
+        },
+        "makespan_s": {
+          "n": 3,
+          "median": 1.7738965000025928,
+          "mean": 1.777452133334009,
+          "std": 0.008164121844886218,
+          "min": 1.771668800007319,
+          "max": 1.786791099992115,
+          "cv": 0.004593159889809568
+        }
+      }
+    },
+    {
+      "concurrency": 4,
+      "reps": [
+        {
+          "makespan_s": 2.114501999982167,
+          "aggregate_tok_s": 242.13739216341153,
+          "n_ok": 4,
+          "n_failed": 0,
+          "total_output_tokens": 512,
+          "latency": {
+            "ttft_ms": {
+              "n": 4,
+              "median": 220.06804998090956,
+              "mean": 220.0453499899595,
+              "std": 100.80912803057127,
+              "min": 132.33210000908002,
+              "max": 307.71319998893887,
+              "cv": 0.45812887223097926
+            },
+            "e2e_ms": {
+              "n": 4,
+              "median": 2101.441099992371,
+              "mean": 2101.5052500006277,
+              "std": 7.269726098488202,
+              "min": 2094.6690000128,
+              "max": 2108.4698000049684,
+              "cv": 0.003459294759547249
+            },
+            "decode_tok_s_client": {
+              "n": 4,
+              "median": 67.63803447299753,
+              "mean": 67.64088791840084,
+              "std": 3.35529715992891,
+              "min": 64.7289833146051,
+              "max": 70.55849941300313,
+              "cv": 0.049604570004707825
+            },
+            "output_tokens": {
+              "n": 4,
+              "median": 128.0,
+              "mean": 128.0,
+              "std": 0.0,
+              "min": 128.0,
+              "max": 128.0,
+              "cv": 0.0
+            }
+          },
+          "peak_gpu_mib": 5320.1640625,
+          "gpu_state": {
+            "backend": "pynvml",
+            "peak_used_mib": 5320.1640625,
+            "used_mib": {
+              "n": 35,
+              "min": 5320.1640625,
+              "median": 5320.1640625,
+              "max": 5320.1640625
+            },
+            "util_pct": {
+              "n": 35,
+              "min": 81.0,
+              "median": 93.0,
+              "max": 95.0
+            },
+            "sm_clock_mhz": {
+              "n": 35,
+              "min": 1665.0,
+              "median": 2115.0,
+              "max": 2445.0
+            },
+            "temp_c": {
+              "n": 35,
+              "min": 54.0,
+              "median": 55.0,
+              "max": 61.0
+            },
+            "power_w": {
+              "n": 35,
+              "min": 55.523,
+              "median": 66.788,
+              "max": 69.682
+            }
+          },
+          "errors": []
+        },
+        {
+          "makespan_s": 2.1107782000035513,
+          "aggregate_tok_s": 242.56456694461718,
+          "n_ok": 4,
+          "n_failed": 0,
+          "total_output_tokens": 512,
+          "latency": {
+            "ttft_ms": {
+              "n": 4,
+              "median": 318.35095000860747,
+              "mean": 318.55435000761645,
+              "std": 2.116556524004278,
+              "min": 316.21540000196546,
+              "max": 321.3001000112854,
+              "cv": 0.006644255600194039
+            },
+            "e2e_ms": {
+              "n": 4,
+              "median": 2104.2678499943577,
+              "mean": 2104.280125000514,
+              "std": 1.8388712499848494,
+              "min": 2102.2085000004154,
+              "max": 2106.3763000129256,
+              "cv": 0.0008738718900290902
+            },
+            "decode_tok_s_client": {
+              "n": 4,
+              "median": 71.12938155006302,
+              "mean": 71.12982052904438,
+              "std": 0.022474080697968378,
+              "min": 71.10486035374048,
+              "max": 71.15565866231101,
+              "cv": 0.0003159586307235452
+            },
+            "output_tokens": {
+              "n": 4,
+              "median": 128.0,
+              "mean": 128.0,
+              "std": 0.0,
+              "min": 128.0,
+              "max": 128.0,
+              "cv": 0.0
+            }
+          },
+          "peak_gpu_mib": 5332.1640625,
+          "gpu_state": {
+            "backend": "pynvml",
+            "peak_used_mib": 5332.1640625,
+            "used_mib": {
+              "n": 35,
+              "min": 5320.1640625,
+              "median": 5332.1640625,
+              "max": 5332.1640625
+            },
+            "util_pct": {
+              "n": 35,
+              "min": 90.0,
+              "median": 93.0,
+              "max": 94.0
+            },
+            "sm_clock_mhz": {
+              "n": 35,
+              "min": 1845.0,
+              "median": 2175.0,
+              "max": 2295.0
+            },
+            "temp_c": {
+              "n": 35,
+              "min": 56.0,
+              "median": 56.0,
+              "max": 58.0
+            },
+            "power_w": {
+              "n": 35,
+              "min": 63.098,
+              "median": 70.097,
+              "max": 72.817
+            }
+          },
+          "errors": []
+        },
+        {
+          "makespan_s": 2.068152399995597,
+          "aggregate_tok_s": 247.56396095427493,
+          "n_ok": 4,
+          "n_failed": 0,
+          "total_output_tokens": 512,
+          "latency": {
+            "ttft_ms": {
+              "n": 4,
+              "median": 285.79504998924676,
+              "mean": 285.9428749870858,
+              "std": 1.0122024446033244,
+              "min": 284.99359998386353,
+              "max": 287.1877999859862,
+              "cv": 0.003539876433882254
+            },
+            "e2e_ms": {
+              "n": 4,
+              "median": 2066.792500001611,
+              "mean": 2066.820949999965,
+              "std": 0.4258159361404327,
+              "min": 2066.3868999981787,
+              "max": 2067.311899998458,
+              "cv": 0.000206024588700071
+            },
+            "decode_tok_s_client": {
+              "n": 4,
+              "median": 71.32009600299364,
+              "mean": 71.32254178534598,
+              "std": 0.024803754897208822,
+              "min": 71.29590810856809,
+              "max": 71.35406702682857,
+              "cv": 0.00034776880178862376
+            },
+            "output_tokens": {
+              "n": 4,
+              "median": 128.0,
+              "mean": 128.0,
+              "std": 0.0,
+              "min": 128.0,
+              "max": 128.0,
+              "cv": 0.0
+            }
+          },
+          "peak_gpu_mib": 5332.1640625,
+          "gpu_state": {
+            "backend": "pynvml",
+            "peak_used_mib": 5332.1640625,
+            "used_mib": {
+              "n": 34,
+              "min": 5332.1640625,
+              "median": 5332.1640625,
+              "max": 5332.1640625
+            },
+            "util_pct": {
+              "n": 34,
+              "min": 92.0,
+              "median": 94.0,
+              "max": 94.0
+            },
+            "sm_clock_mhz": {
+              "n": 34,
+              "min": 1980.0,
+              "median": 2145.0,
+              "max": 2310.0
+            },
+            "temp_c": {
+              "n": 34,
+              "min": 56.0,
+              "median": 57.0,
+              "max": 58.0
+            },
+            "power_w": {
+              "n": 34,
+              "min": 56.042,
+              "median": 65.44,
+              "max": 72.817
+            }
+          },
+          "errors": []
+        }
+      ],
+      "summary": {
+        "aggregate_tok_s": {
+          "n": 3,
+          "median": 242.56456694461718,
+          "mean": 244.08864002076788,
+          "std": 3.0172854135097587,
+          "min": 242.13739216341153,
+          "max": 247.56396095427493,
+          "cv": 0.012361433179573772
+        },
+        "makespan_s": {
+          "n": 3,
+          "median": 2.1107782000035513,
+          "mean": 2.0978108666604385,
+          "std": 0.025752381545253555,
+          "min": 2.068152399995597,
+          "max": 2.114501999982167,
+          "cv": 0.012275835707844084
+        }
+      }
+    },
+    {
+      "concurrency": 8,
+      "reps": [
+        {
+          "makespan_s": 2.6612743999867234,
+          "aggregate_tok_s": 384.77805971646836,
+          "n_ok": 8,
+          "n_failed": 0,
+          "total_output_tokens": 1024,
+          "latency": {
+            "ttft_ms": {
+              "n": 8,
+              "median": 462.7219999820227,
+              "mean": 467.04531249633874,
+              "std": 190.97070172377593,
+              "min": 288.10480001266114,
+              "max": 671.8455000082031,
+              "cv": 0.4088911645489922
+            },
+            "e2e_ms": {
+              "n": 8,
+              "median": 2637.233550005476,
+              "mean": 2639.0862750049564,
+              "std": 11.613064382172006,
+              "min": 2629.021400003694,
+              "max": 2659.5760000054725,
+              "cv": 0.004400411040806233
+            },
+            "decode_tok_s_client": {
+              "n": 8,
+              "median": 58.74851889902172,
+              "mean": 58.82915666909626,
+              "std": 4.87953156850598,
+              "min": 54.25800827927156,
+              "max": 63.8972813462065,
+              "cv": 0.08294410195190276
+            },
+            "output_tokens": {
+              "n": 8,
+              "median": 128.0,
+              "mean": 128.0,
+              "std": 0.0,
+              "min": 128.0,
+              "max": 128.0,
+              "cv": 0.0
+            }
+          },
+          "peak_gpu_mib": 5334.1640625,
+          "gpu_state": {
+            "backend": "pynvml",
+            "peak_used_mib": 5334.1640625,
+            "used_mib": {
+              "n": 44,
+              "min": 5332.1640625,
+              "median": 5334.1640625,
+              "max": 5334.1640625
+            },
+            "util_pct": {
+              "n": 44,
+              "min": 85.0,
+              "median": 91.0,
+              "max": 99.0
+            },
+            "sm_clock_mhz": {
+              "n": 44,
+              "min": 2010.0,
+              "median": 2355.0,
+              "max": 2550.0
+            },
+            "temp_c": {
+              "n": 44,
+              "min": 55.0,
+              "median": 56.0,
+              "max": 60.0
+            },
+            "power_w": {
+              "n": 44,
+              "min": 49.777,
+              "median": 63.155,
+              "max": 67.235
+            }
+          },
+          "errors": []
+        },
+        {
+          "makespan_s": 2.7103205999883357,
+          "aggregate_tok_s": 377.8150820992937,
+          "n_ok": 8,
+          "n_failed": 0,
+          "total_output_tokens": 1024,
+          "latency": {
+            "ttft_ms": {
+              "n": 8,
+              "median": 495.9484999999404,
+              "mean": 500.01953749961103,
+              "std": 183.55402044856606,
+              "min": 327.7273999992758,
+              "max": 696.166900015669,
+              "cv": 0.3670936967112187
+            },
+            "e2e_ms": {
+              "n": 8,
+              "median": 2680.8595999900717,
+              "mean": 2681.607462498505,
+              "std": 11.29602111575908,
+              "min": 2670.8638000127394,
+              "max": 2699.1328000149224,
+              "cv": 0.004212406652998483
+            },
+            "decode_tok_s_client": {
+              "n": 8,
+              "median": 58.46282910613695,
+              "mean": 58.54973272622776,
+              "std": 4.634735313315299,
+              "min": 54.201909110363246,
+              "max": 63.41725000153757,
+              "cv": 0.07915894911061032
+            },
+            "output_tokens": {
+              "n": 8,
+              "median": 128.0,
+              "mean": 128.0,
+              "std": 0.0,
+              "min": 128.0,
+              "max": 128.0,
+              "cv": 0.0
+            }
+          },
+          "peak_gpu_mib": 5334.1640625,
+          "gpu_state": {
+            "backend": "pynvml",
+            "peak_used_mib": 5334.1640625,
+            "used_mib": {
+              "n": 45,
+              "min": 5334.1640625,
+              "median": 5334.1640625,
+              "max": 5334.1640625
+            },
+            "util_pct": {
+              "n": 45,
+              "min": 36.0,
+              "median": 88.0,
+              "max": 98.0
+            },
+            "sm_clock_mhz": {
+              "n": 45,
+              "min": 1890.0,
+              "median": 2445.0,
+              "max": 2550.0
+            },
+            "temp_c": {
+              "n": 45,
+              "min": 55.0,
+              "median": 57.0,
+              "max": 61.0
+            },
+            "power_w": {
+              "n": 45,
+              "min": 32.424,
+              "median": 56.803,
+              "max": 67.235
+            }
+          },
+          "errors": []
+        },
+        {
+          "makespan_s": 2.659646900021471,
+          "aggregate_tok_s": 385.01351438483556,
+          "n_ok": 8,
+          "n_failed": 0,
+          "total_output_tokens": 1024,
+          "latency": {
+            "ttft_ms": {
+              "n": 8,
+              "median": 513.8940000033472,
+              "mean": 475.2942375052953,
+              "std": 208.52843708607568,
+              "min": 75.59989998117089,
+              "max": 648.5806000127923,
+              "cv": 0.4387354624381543
+            },
+            "e2e_ms": {
+              "n": 8,
+              "median": 2637.072650002665,
+              "mean": 2634.213687502779,
+              "std": 14.004172540612009,
+              "min": 2610.331000003498,
+              "max": 2647.3639000032563,
+              "cv": 0.005316262916349771
+            },
+            "decode_tok_s_client": {
+              "n": 8,
+              "median": 60.042792350541326,
+              "mean": 59.23916087852955,
+              "std": 5.054475856849824,
+              "min": 50.10762486548509,
+              "max": 63.54967042238655,
+              "cv": 0.08532321832198254
+            },
+            "output_tokens": {
+              "n": 8,
+              "median": 128.0,
+              "mean": 128.0,
+              "std": 0.0,
+              "min": 128.0,
+              "max": 128.0,
+              "cv": 0.0
+            }
+          },
+          "peak_gpu_mib": 5334.1640625,
+          "gpu_state": {
+            "backend": "pynvml",
+            "peak_used_mib": 5334.1640625,
+            "used_mib": {
+              "n": 44,
+              "min": 5334.1640625,
+              "median": 5334.1640625,
+              "max": 5334.1640625
+            },
+            "util_pct": {
+              "n": 44,
+              "min": 84.0,
+              "median": 90.0,
+              "max": 99.0
+            },
+            "sm_clock_mhz": {
+              "n": 44,
+              "min": 2070.0,
+              "median": 2340.0,
+              "max": 2550.0
+            },
+            "temp_c": {
+              "n": 44,
+              "min": 56.0,
+              "median": 57.0,
+              "max": 57.0
+            },
+            "power_w": {
+              "n": 44,
+              "min": 55.203,
+              "median": 65.306,
+              "max": 66.372
+            }
+          },
+          "errors": []
+        }
+      ],
+      "summary": {
+        "aggregate_tok_s": {
+          "n": 3,
+          "median": 384.77805971646836,
+          "mean": 382.5355520668659,
+          "std": 4.089741710826869,
+          "min": 377.8150820992937,
+          "max": 385.01351438483556,
+          "cv": 0.01069114148666631
+        },
+        "makespan_s": {
+          "n": 3,
+          "median": 2.6612743999867234,
+          "mean": 2.6770806333321766,
+          "std": 0.028798154915048727,
+          "min": 2.659646900021471,
+          "max": 2.7103205999883357,
+          "cv": 0.010757298288473108
+        }
+      }
+    },
+    {
+      "concurrency": 16,
+      "reps": [
+        {
+          "makespan_s": 4.0753073999949265,
+          "aggregate_tok_s": 502.5387778115952,
+          "n_ok": 16,
+          "n_failed": 0,
+          "total_output_tokens": 2048,
+          "latency": {
+            "ttft_ms": {
+              "n": 16,
+              "median": 1105.2103999973042,
+              "mean": 977.8704062500765,
+              "std": 432.0177665887318,
+              "min": 400.32509999582544,
+              "max": 1512.8925000026356,
+              "cv": 0.4417944993809838
+            },
+            "e2e_ms": {
+              "n": 16,
+              "median": 4014.456599994446,
+              "mean": 4008.3138062509533,
+              "std": 27.275811325222445,
+              "min": 3968.501199997263,
+              "max": 4051.106200000504,
+              "cv": 0.006804809364647523
+            },
+            "decode_tok_s_client": {
+              "n": 16,
+              "median": 43.65268416961432,
+              "mean": 42.619855504081215,
+              "std": 5.670065345160245,
+              "min": 35.59097240284803,
+              "max": 50.05015261728204,
+              "cv": 0.13303811751819028
+            },
+            "output_tokens": {
+              "n": 16,
+              "median": 128.0,
+              "mean": 128.0,
+              "std": 0.0,
+              "min": 128.0,
+              "max": 128.0,
+              "cv": 0.0
+            }
+          },
+          "peak_gpu_mib": 5336.1640625,
+          "gpu_state": {
+            "backend": "pynvml",
+            "peak_used_mib": 5336.1640625,
+            "used_mib": {
+              "n": 67,
+              "min": 5334.1640625,
+              "median": 5336.1640625,
+              "max": 5336.1640625
+            },
+            "util_pct": {
+              "n": 67,
+              "min": 75.0,
+              "median": 81.0,
+              "max": 100.0
+            },
+            "sm_clock_mhz": {
+              "n": 67,
+              "min": 1800.0,
+              "median": 2310.0,
+              "max": 2550.0
+            },
+            "temp_c": {
+              "n": 67,
+              "min": 56.0,
+              "median": 57.0,
+              "max": 59.0
+            },
+            "power_w": {
+              "n": 67,
+              "min": 50.544,
+              "median": 55.747,
+              "max": 63.105
+            }
+          },
+          "errors": []
+        },
+        {
+          "makespan_s": 4.110512499988545,
+          "aggregate_tok_s": 498.2347091769475,
+          "n_ok": 16,
+          "n_failed": 0,
+          "total_output_tokens": 2048,
+          "latency": {
+            "ttft_ms": {
+              "n": 16,
+              "median": 1107.7310500113526,
+              "mean": 988.7931062585267,
+              "std": 427.07691259281046,
+              "min": 417.4698000133503,
+              "max": 1511.8707999936305,
+              "cv": 0.4319173646030136
+            },
+            "e2e_ms": {
+              "n": 16,
+              "median": 4040.195549998316,
+              "mean": 4041.4233625033376,
+              "std": 24.40881515039274,
+              "min": 4004.7994000196923,
+              "max": 4082.1646000258625,
+              "cv": 0.00603965805138352
+            },
+            "decode_tok_s_client": {
+              "n": 16,
+              "median": 43.29591286214919,
+              "mean": 42.30050586419287,
+              "std": 5.579272346447745,
+              "min": 35.40432562256327,
+              "max": 49.59445598002671,
+              "cv": 0.13189611406445534
+            },
+            "output_tokens": {
+              "n": 16,
+              "median": 128.0,
+              "mean": 128.0,
+              "std": 0.0,
+              "min": 128.0,
+              "max": 128.0,
+              "cv": 0.0
+            }
+          },
+          "peak_gpu_mib": 5336.1640625,
+          "gpu_state": {
+            "backend": "pynvml",
+            "peak_used_mib": 5336.1640625,
+            "used_mib": {
+              "n": 67,
+              "min": 5336.1640625,
+              "median": 5336.1640625,
+              "max": 5336.1640625
+            },
+            "util_pct": {
+              "n": 67,
+              "min": 22.0,
+              "median": 81.0,
+              "max": 98.0
+            },
+            "sm_clock_mhz": {
+              "n": 67,
+              "min": 1875.0,
+              "median": 2310.0,
+              "max": 2550.0
+            },
+            "temp_c": {
+              "n": 67,
+              "min": 54.0,
+              "median": 56.0,
+              "max": 59.0
+            },
+            "power_w": {
+              "n": 67,
+              "min": 22.557,
+              "median": 56.244,
+              "max": 65.874
+            }
+          },
+          "errors": []
+        },
+        {
+          "makespan_s": 3.9588234999973793,
+          "aggregate_tok_s": 517.3254124618983,
+          "n_ok": 16,
+          "n_failed": 0,
+          "total_output_tokens": 2048,
+          "latency": {
+            "ttft_ms": {
+              "n": 16,
+              "median": 988.5564999858616,
+              "mean": 862.7250499994261,
+              "std": 427.9892586091722,
+              "min": 292.23230000934564,
+              "max": 1391.0329999926034,
+              "cv": 0.49608998673384636
+            },
+            "e2e_ms": {
+              "n": 16,
+              "median": 3901.1710499908077,
+              "mean": 3898.472512499211,
+              "std": 26.38057324500365,
+              "min": 3861.689800018212,
+              "max": 3939.5931999897584,
+              "cv": 0.0067668998974400206
+            },
+            "decode_tok_s_client": {
+              "n": 16,
+              "median": 43.599849942483466,
+              "mean": 42.53524416734182,
+              "std": 5.599360354228169,
+              "min": 35.5723225370137,
+              "max": 49.84035389010595,
+              "cv": 0.131640489289287
+            },
+            "output_tokens": {
+              "n": 16,
+              "median": 128.0,
+              "mean": 128.0,
+              "std": 0.0,
+              "min": 128.0,
+              "max": 128.0,
+              "cv": 0.0
+            }
+          },
+          "peak_gpu_mib": 5336.1640625,
+          "gpu_state": {
+            "backend": "pynvml",
+            "peak_used_mib": 5336.1640625,
+            "used_mib": {
+              "n": 65,
+              "min": 5336.1640625,
+              "median": 5336.1640625,
+              "max": 5336.1640625
+            },
+            "util_pct": {
+              "n": 65,
+              "min": 63.0,
+              "median": 82.0,
+              "max": 98.0
+            },
+            "sm_clock_mhz": {
+              "n": 65,
+              "min": 1905.0,
+              "median": 2355.0,
+              "max": 2550.0
+            },
+            "temp_c": {
+              "n": 65,
+              "min": 55.0,
+              "median": 57.0,
+              "max": 60.0
+            },
+            "power_w": {
+              "n": 65,
+              "min": 32.753,
+              "median": 55.183,
+              "max": 65.874
+            }
+          },
+          "errors": []
+        }
+      ],
+      "summary": {
+        "aggregate_tok_s": {
+          "n": 3,
+          "median": 502.5387778115952,
+          "mean": 506.0329664834803,
+          "std": 10.013528540657159,
+          "min": 498.2347091769475,
+          "max": 517.3254124618983,
+          "cv": 0.01978829286606183
+        },
+        "makespan_s": {
+          "n": 3,
+          "median": 4.0753073999949265,
+          "mean": 4.0482144666602835,
+          "std": 0.07939085877534333,
+          "min": 3.9588234999973793,
+          "max": 4.110512499988545,
+          "cv": 0.019611327272598678
+        }
+      }
+    }
+  ],
+  "failures": []
+}

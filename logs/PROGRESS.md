@@ -14,4 +14,36 @@
 ### 下载过程中的问题与处理
 
 - 初始下载：HF 使用 Xet 通道速度约 1MB/s 且连接不稳定；GitHub Release 单连接约 380KB/s。
-- 处理：测试镜像速度（hf-mirror / ModelScope / GitHub 代理），优先切换快速镜像并校验哈希。
+- 测速（2026-12-21 00:00 前后）：ModelScope 单/多连接约 4.4–4.8 MB/s（最快且稳定）；hf-mirror、
+  GitHub 直连、PyTorch 官方源在并发时被压到 0.01–0.4 MB/s；总出口带宽约 4.8–6 MB/s。
+- 处理 1：模型权重改从 **ModelScope** 下载（`OpenBMB/MiniCPM5-2B`、`OpenBMB/MiniCPM5-2B-GGUF`），
+  按 API 给出的 SHA256 校验；已实测校验通过。
+  - MiniCPM5-2B：11 个文件全部下载，`model-00000-of-00001.safetensors` 5,033,557,096 B，
+    SHA256 `14fb8e7f…64402c` 校验通过（2026-12-21 00:03:57）。
+- 处理 2：总带宽有限 → 下载串行化：模型 bf16 → torch wheel（CUDA 2.10.0+cu128）→ pip 依赖 →
+  llama.cpp 预编译包 → GGUF（Q4_K_M、Q8_0、F16，按需）。
+- 处理 3：GitHub 大文件下载在约 30 MB 后限速；后续尝试短连接/低并发重试。
+
+## 2026-12-21 凌晨
+
+- 00:03:57 `MiniCPM5-2B` bf16 权重（ModelScope）下载并校验完成（5,033,557,096 B）。
+- 00:13:26 GGUF `Q4_K_M` 完成；00:22:40 GGUF `Q8_0` 完成（均 SHA256 校验通过）。
+- llama.cpp b13562 Windows CUDA 12.4 预编译包 + cudart 12.4 下载并解压到 `work/tools/llama-b13562`；
+  `llama-server --list-devices` 实测识别：`CUDA0: NVIDIA GeForce RTX 4060 Laptop GPU (8187 MiB, 7106 MiB free)`。
+  （中途先下 31MB 的 Vulkan 包校验 CLI 帮助，Vulkan 版保留在 `work/tools/llama-b13562-vulkan` 未用于正式数据。）
+- Python 依赖：venv 中装好 transformers 5.27.1 / tokenizers 0.23.3 / accelerate 1.16.0 / matplotlib 3.11.2 等；
+  CUDA 版 PyTorch 2.10.0+cu128 wheel（2,734.6 MB，NJU 镜像）安装成功，`torch.cuda.is_available()=True`。
+  - 注：transformers 5.27 会自动从 HF Hub 加载 hub kernels（需要 triton/WSL 等），基线统一以 `use_kernels=False` 关闭，保持纯 PyTorch 参考路径。
+- 生成 WikiText-2 冻结 prompt 集：p128/p512/p2048/p4096/p8192/p16384；评测语料 `wikitext2_test_raw.txt`
+  1,285,622 字符（4358 行，datasets-server 分页获取，速率限制已用节流处理）。
+- 首次基准数据：
+  - llama-bench（CUDA，FA on）：Q8_0 pp512 7067 tok/s、tg128 87.7 tok/s；Q4_K_M tg128 138.7 tok/s。
+  - llama-server 单流：Q8_0 p128→p4096 decode 84.5→76.8 tok/s；Q4_K_M 130.5→111.2 tok/s。
+  - 批处理（Q8_0，p512/128 out，parallel 16）：并发 1→16 聚合吞吐 79→517 tok/s（约 6.4×），峰值显存 5.33GB。
+  - KV cache 量化（Q8_0 权重，ctx 32768）：f16 / q8_0 已测；q8_0 KV 长上下文 decode 略慢（p8192 66.8 vs 75.5 tok/s）但显存更低（待分析脚本核对）。
+- HF Transformers 基线调试（重要发现）：
+  - transformers 5.x 使用 `cache=`（`past_key_values` 弃用）；修正后 p128 decode ~12.5 tok/s。
+  - 诊断（torch.profiler）：HF eager 每生成 1 token 约发起 **2332 次 kernel launch**（Windows 每次 ~28µs CPU），
+    CPU 发射约 65ms/step；GPU 实际计算约 23.7ms/step（bf16 GEMM 峰值实测 22.6 TFLOPS、拷贝带宽 214GB/s）。
+    → 基线是 **CPU launch 开销受限**（GPU 利用率低），这也是后续 llama.cpp 融合 kernel 收益的一部分，报告中如实分析。
+- 正在跑完整 HF 基线（p128/p512/p2048/p4096，warmup 2 + reps 5）。

@@ -1,0 +1,807 @@
+{
+  "experiment": "server_single",
+  "config_id": "L-q8_0-kvf16-ctx32k",
+  "meta": {
+    "created_at": "2026-12-21T00:45:08-08:00",
+    "model": "openbmb/MiniCPM5-2B",
+    "model_revision": "d51d4c66ed6602a87bb6db31e61f0517e04cac22",
+    "gguf_revision": "8ad02b786ab81e33d465e1c80562640c55ab2877",
+    "core_commit": "d640322e13d700dc06ecbc81522b24a605695f8b",
+    "core_dirty": true,
+    "versions": {
+      "python": "3.12.4",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "torch": "2.16.0+cpu",
+      "transformers": "5.27.1",
+      "tokenizers": "0.23.3",
+      "accelerate": "1.16.0",
+      "safetensors": "0.8.0",
+      "numpy": "2.5.5",
+      "requests": "2.34.2"
+    },
+    "machine": "i9-14900HX (24C/32T), 32GB RAM, RTX 4060 Laptop 8GB, Windows 11 x64",
+    "model_key": "q8_0",
+    "model_file": "D:\\Lenovo\\计组实验三\\计组期末实验\\work\\models\\MiniCPM5-2B-GGUF\\MiniCPM5-2B-Q8_0.gguf",
+    "model_file_bytes": 2679710688,
+    "kv_k": "f16",
+    "kv_v": "f16",
+    "flash_attn": "on",
+    "ctx_size": 32768,
+    "ngl": 99,
+    "parallel": 1,
+    "max_new_tokens": 256,
+    "warmup": 1,
+    "reps": 3,
+    "prompts_file": "D:\\Lenovo\\计组实验三\\计组期末实验\\core\\data\\prompts\\prompts.json",
+    "prompts_sha256": "0062b05e33640e37516cf9c59d788ba07b007f510f4b99fa289de18dce6b08d3",
+    "decoding": "greedy (temperature=0), ignore_eos=true",
+    "idle_gpu_mib_before": 1537.546875,
+    "started_at": "2026-12-21T00:45:08-08:00",
+    "idle_gpu_mib_after": 1520.421875,
+    "finished_at": "2026-12-21T00:46:44-08:00"
+  },
+  "server": {
+    "command": [
+      "D:\\Lenovo\\计组实验三\\计组期末实验\\work\\tools\\llama-b13562\\llama-server.exe",
+      "-m",
+      "D:\\Lenovo\\计组实验三\\计组期末实验\\work\\models\\MiniCPM5-2B-GGUF\\MiniCPM5-2B-Q8_0.gguf",
+      "-a",
+      "MiniCPM5-2B",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "21795",
+      "-ngl",
+      "99",
+      "-c",
+      "32768",
+      "--parallel",
+      "1",
+      "-fa",
+      "on",
+      "-ctk",
+      "f16",
+      "-ctv",
+      "f16",
+      "--no-webui"
+    ],
+    "base_url": "http://127.0.0.1:21795",
+    "log_path": "D:\\Lenovo\\计组实验三\\计组期末实验\\work\\logs\\llama-server__L-q8_0-kvf16-ctx32k__20261221-004507.log",
+    "props": {
+      "default_generation_settings": {
+        "params": {
+          "seed": 4294967295,
+          "temperature": 1.0,
+          "dynatemp_range": 0.0,
+          "dynatemp_exponent": 1.0,
+          "top_k": 40,
+          "top_p": 0.949999988079071,
+          "min_p": 0.05000000074505806,
+          "top_n_sigma": -1.0,
+          "xtc_probability": 0.0,
+          "xtc_threshold": 0.10000000149011612,
+          "typical_p": 1.0,
+          "repeat_last_n": 64,
+          "repeat_penalty": 1.0,
+          "presence_penalty": 0.0,
+          "frequency_penalty": 0.0,
+          "dry_multiplier": 0.0,
+          "dry_base": 1.75,
+          "dry_allowed_length": 2,
+          "dry_penalty_last_n": 64,
+          "mirostat": 0,
+          "mirostat_tau": 5.0,
+          "mirostat_eta": 0.10000000149011612,
+          "adaptive_target": -1.0,
+          "adaptive_decay": 0.8999999761581421,
+          "max_tokens": -1,
+          "n_predict": -1,
+          "n_keep": 0,
+          "n_discard": 0,
+          "ignore_eos": false,
+          "stream": false,
+          "n_probs": 0,
+          "min_keep": 0,
+          "chat_format": "Content-only",
+          "reasoning_format": "none",
+          "reasoning_in_content": false,
+          "generation_prompt": "",
+          "samplers": [
+            "penalties",
+            "dry",
+            "top_n_sigma",
+            "top_k",
+            "typ_p",
+            "top_p",
+            "min_p",
+            "xtc",
+            "temperature"
+          ],
+          "speculative.types": "none",
+          "timings_per_token": false,
+          "post_sampling_probs": false,
+          "backend_sampling": false,
+          "lora": []
+        },
+        "n_ctx": 32768
+      },
+      "total_slots": 1,
+      "model_alias": "MiniCPM5-2B",
+      "model_ftype": "Q8_0",
+      "model_path": "D:\\Lenovo\\计组实验三\\计组期末实验\\work\\models\\MiniCPM5-2B-GGUF\\MiniCPM5-2B-Q8_0.gguf",
+      "modalities": {
+        "vision": false,
+        "video": false,
+        "audio": false
+      },
+      "media_marker": "<__media_60PdRDZs5xm5JUZusPsi71ckQjOZWoNY__>",
+      "endpoint_slots": true,
+      "endpoint_props": false,
+      "endpoint_metrics": false,
+      "ui": false,
+      "ui_settings": {},
+      "chat_template": "{{- bos_token }}{%- if tools %}\n    {%- set tool_definitions %}\n        {{- \"# Tools\\n\\nYou are provided with function signatures within <tools></tools> XML tags:\\n<tools>\" }}\n        {%- for tool in tools %}\n            {{- \"\\n\" }}\n            {{- tool | tojson(ensure_ascii=False) }}\n        {%- endfor %}\n        {{- '\\n</tools>\\n\\nTool usage guidelines:\\n- You may call zero or more functions. If no function calls are needed, just answer normally and do not include any <function ... </function>.\\n- When calling a function, return an XML object within <function ... </function> using:\\n<function name=\"function-name\"><param name=\"param-name\">param-value</param></function>\\n- param-value may be multi-line. If it contains <, & or newline characters, wrap it in a CDATA block: <param name=\"param-name\"><![CDATA[...multi-line value...]]></param>' }}\n    {%- endset %}\n    \n    {{- '<|im_start|>system\\n' }}\n    {%- if messages[0].role == 'system' %}\n        {%- if '<tool_def_sep>' in messages[0].content %}\n            {{- messages[0].content.replace('<tool_def_sep>', tool_definitions) }}\n        {%- else %}\n            {{- messages[0].content + '\\n\\n' + tool_definitions }}\n        {%- endif %}\n    {%- else %}\n        {{- tool_definitions.lstrip() }}\n    {%- endif %}\n    {{- '<|im_end|>\\n' }}\n{%- else %}\n    {%- if messages[0].role == 'system' %}\n        {{- '<|im_start|>system\\n' + messages[0].content + '<|im_end|>\\n' }}\n    {%- endif %}\n{%- endif %}\n{%- set ns = namespace(multi_step_tool=true, last_query_index=messages|length - 1) %}\n{%- for message in messages[::-1] %}\n    {%- set index = (messages|length - 1) - loop.index0 %}\n    {%- if ns.multi_step_tool and message.role == \"user\" and message.content is string and not(message.content.startswith('<tool_response>') and message.content.endswith('</tool_response>')) %}\n        {%- set ns.multi_step_tool = false %}\n        {%- set ns.last_query_index = index %}\n    {%- endif %}\n{%- endfor %}\n{%- for message in messages %}\n    {%- if message.content is string %}\n        {%- set content = message.content %}\n    {%- else %}\n        {%- set content = '' %}\n    {%- endif %}\n    {%- if (message.role == \"user\") or (message.role == \"system\" and not loop.first) %}\n        {{- '<|im_start|>' + message.role + '\\n' + content + '<|im_end|>' + '\\n' }}\n    {%- elif message.role == \"assistant\" %}\n        {%- set reasoning_content = '' %}\n        {%- if message.reasoning_content is string %}\n            {%- set reasoning_content = message.reasoning_content %}\n        {%- else %}\n            {%- if '</think>' in content %}\n                {%- set reasoning_content = content.split('</think>')[0].rstrip('\\n').split('<think>')[-1].lstrip('\\n') %}\n                {%- set content = content.split('</think>')[-1].lstrip('\\n') %}\n            {%- endif %}\n        {%- endif %}\n        \n        {%- if message.tool_calls %}\n            {%- set content_parts = content.split('<tool_sep>') %}\n            {%- set processed_content = content_parts[0] %}\n            {%- set tool_calls_count = message.tool_calls|length %}\n            {%- set tool_sep_count = content_parts|length - 1 %}\n            {%- set min_count = [tool_calls_count, tool_sep_count]|min %}\n            \n            {%- for i in range(1, content_parts|length) %}\n                {%- set tool_index = i - 1 %}\n                {%- if tool_index < tool_calls_count %}\n                    {%- set tool_call = message.tool_calls[tool_index] %}\n                    {%- if tool_call.function %}\n                        {%- set tool_call = tool_call.function %}\n                    {%- endif %}\n                    {%- set single_tool_xml %}\n                        {{- '<function name=\"' ~ tool_call.name ~ '\">' }}\n                        {%- if tool_call.arguments %}\n                            {%- set args_dict = tool_call.arguments %}\n                            {%- for param_name, param_value in args_dict.items() %}\n                                {{- '<param name=\"' ~ param_name ~ '\">' }}\n                                {%- if param_value is string and ('<' in param_value or '&' in param_value or '\\n' in param_value) %}\n                                    {{- '<![CDATA[' + param_value + ']]>' }}\n                                {%- else %}\n                                    {{- param_value }}\n                                {%- endif %}\n                                {{- '</param>' }}\n                            {%- endfor %}\n                        {%- endif %}\n                        {{- '</function>' }}\n                    {%- endset %}\n                    {%- set processed_content = processed_content + single_tool_xml + content_parts[i] %}\n                {%- else %}\n                    {%- set processed_content = processed_content + content_parts[i] %}\n                {%- endif %}\n            {%- endfor %}\n            \n            {%- if tool_calls_count > tool_sep_count %}\n                {%- for remaining_index in range(tool_sep_count, tool_calls_count) %}\n                    {%- set tool_call = message.tool_calls[remaining_index] %}\n                    {%- if tool_call.function %}\n                        {%- set tool_call = tool_call.function %}\n                    {%- endif %}\n                    {%- set remaining_tool_xml %}\n                        {{- '<function name=\"' ~ tool_call.name ~ '\">' }}\n                        {%- if tool_call.arguments %}\n                            {%- set args_dict = tool_call.arguments %}\n                            {%- for param_name, param_value in args_dict.items() %}\n                                {{- '<param name=\"' ~ param_name ~ '\">' }}\n                                {%- if param_value is string and ('<' in param_value or '&' in param_value or '\\n' in param_value) %}\n                                    {{- '<![CDATA[' + param_value + ']]>' }}\n                                {%- else %}\n                                    {{- param_value }}\n                                {%- endif %}\n                                {{- '</param>' }}\n                            {%- endfor %}\n                        {%- endif %}\n                        {{- '</function>' }}\n                    {%- endset %}\n                    {%- set processed_content = processed_content + remaining_tool_xml %}\n                {%- endfor %}\n            {%- endif %}\n            \n            {%- set content = processed_content %}\n        {%- endif %}\n        \n        {%- if reasoning_content %}\n            {{- '<|im_start|>' + message.role + '\\n<think>\\n' + reasoning_content.strip('\\n') + '\\n</think>\\n\\n' + content.lstrip('\\n') }}\n        {%- elif '<think>' not in content and '</think>' not in content %}\n            {{- '<|im_start|>' + message.role + '\\n<think>\\n\\n</think>\\n\\n' + content.lstrip('\\n') }}\n        {%- else %}\n            {{- '<|im_start|>' + message.role + '\\n' + content }}\n        {%- endif %}\n        \n        {%- if message.tool_calls and not has_tool_sep %}\n            {%- for tool_call in message.tool_calls %}\n                {%- if (loop.first and content) or (not loop.first) %}\n                    {{- '\\n' }}\n                {%- endif %}\n                {%- if tool_call.function %}\n                    {%- set tool_call = tool_call.function %}\n                {%- endif %}\n                {{- '<function name=\"' ~ tool_call.name ~ '\">' }}\n                {%- if tool_call.arguments %}\n                    {%- set args_dict = tool_call.arguments %}\n                    {%- for param_name, param_value in args_dict.items() %}\n                        {{- '<param name=\"' ~ param_name ~ '\">' }}\n                        {%- if param_value is string and ('<' in param_value or '&' in param_value or '\\n' in param_value) %}\n                            {{- '<![CDATA[' + param_value + ']]>' }}\n                        {%- else %}\n                            {{- param_value }}\n                        {%- endif %}\n                        {{- '</param>' }}\n                    {%- endfor %}\n                {%- endif %}\n                {{- '</function>' }}\n            {%- endfor %}\n        {%- endif %}\n        {{- '<|im_end|>\\n' }}\n    {%- elif message.role == \"tool\" %}\n        {%- if loop.first or (messages[loop.index0 - 1].role != \"tool\") %}\n            {{- '<|im_start|>user' }}\n        {%- endif %}\n        {{- '\\n<tool_response>\\n' }}\n        {%- if message.content is string %}\n            {{- content }}\n        {%- else %}\n            {{- message.content | tojson(ensure_ascii=False) }}\n        {%- endif %}\n        {{- '\\n</tool_response>' }}\n        {%- if loop.last or (messages[loop.index0 + 1].role != \"tool\") %}\n            {{- '<|im_end|>\\n' }}\n        {%- endif %}\n    {%- endif %}\n{%- endfor %}\n{%- if add_generation_prompt %}\n    {{- '<|im_start|>assistant\\n' }}\n    {%- if enable_thinking is defined %}\n        {%- if enable_thinking is false %}\n            {{- '<think>\\n\\n</think>\\n\\n' }}\n        {%- elif enable_thinking is true %}\n            {{- '<think>\\n' }}\n        {%- endif %}\n    {%- endif %}\n{%- endif %}",
+      "chat_template_caps": {
+        "supports_object_arguments": true,
+        "supports_parallel_tool_calls": true,
+        "supports_preserve_reasoning": true,
+        "supports_reasoning_effort": false,
+        "supports_string_content": true,
+        "supports_system_role": true,
+        "supports_tool_calls": true,
+        "supports_tools": true,
+        "supports_typed_content": false,
+        "reasoning_effort_levels": [],
+        "reasoning_effort_rejected": []
+      },
+      "bos_token": "<s>",
+      "eos_token": "</s>",
+      "build_info": "b13562-d0a75b311",
+      "is_sleeping": false,
+      "cors_proxy_enabled": false
+    }
+  },
+  "results": [
+    {
+      "prompt": "p512",
+      "target_tokens": 512,
+      "text_sha256": "1f5a325b57f3b47baa0cab88404b705f4abadbd5b8d48be79f8a8982d431e522",
+      "runs": [
+        {
+          "ttft_ms": 77.68940000096336,
+          "e2e_ms": 3088.3323999878485,
+          "decode_ms": 3010.45209998847,
+          "output_tokens": 256,
+          "prompt_tokens": 512,
+          "decode_tok_s_client": 84.70488535624821,
+          "decode_tok_s_server": 85.03246014518628,
+          "prefill_tok_s_server": 7968.499525313992,
+          "server_prompt_ms": 64.253,
+          "server_predicted_ms": 3010.615,
+          "server_prompt_n": 512,
+          "server_predicted_n": 256,
+          "text_head": " , Du Fu had become a celebrated figure in the literary world , and his works were widely anthologized . \n Du Fu's influence on later poets is also significant . The Tang dynasty poet Li Bai , who was Du Fu's contemporary and friend , was greatly influenced by him . Li Bai's poems are often more lyrical and less focused on social concerns than those of Du Fu . Du Fu's influence is also seen in the"
+        },
+        {
+          "ttft_ms": 95.73030000319704,
+          "e2e_ms": 3148.8681999908295,
+          "decode_ms": 3052.542399993399,
+          "output_tokens": 256,
+          "prompt_tokens": 512,
+          "decode_tok_s_client": 83.53692318919187,
+          "decode_tok_s_server": 83.8618925663639,
+          "prefill_tok_s_server": 7369.027058146228,
+          "server_prompt_ms": 69.48,
+          "server_predicted_ms": 3052.638,
+          "server_prompt_n": 512,
+          "server_predicted_n": 256,
+          "text_head": " , Du Fu had become a celebrated figure in the literary world , and his works were widely anthologized . \n Du Fu's influence on later poets is also significant . The Tang dynasty poet Li Bai , who was Du Fu's contemporary and friend , was greatly influenced by him . Li Bai's poems are often more lyrical and less focused on social concerns than those of Du Fu . Du Fu's influence is also seen in the"
+        },
+        {
+          "ttft_ms": 93.55930000310764,
+          "e2e_ms": 3079.096400004346,
+          "decode_ms": 2985.3332999919076,
+          "output_tokens": 256,
+          "prompt_tokens": 512,
+          "decode_tok_s_client": 85.4175980955598,
+          "decode_tok_s_server": 85.74941809306021,
+          "prefill_tok_s_server": 7775.24677296887,
+          "server_prompt_ms": 65.85,
+          "server_predicted_ms": 2985.443,
+          "server_prompt_n": 512,
+          "server_predicted_n": 256,
+          "text_head": " , Du Fu had become a celebrated figure in the literary world , and his works were widely anthologized . \n Du Fu's influence on later poets is also significant . The Tang dynasty poet Li Bai , who was Du Fu's contemporary and friend , was greatly influenced by him . Li Bai's poems are often more lyrical and less focused on social concerns than those of Du Fu . Du Fu's influence is also seen in the"
+        }
+      ],
+      "gpu_state": {
+        "backend": "pynvml",
+        "peak_used_mib": 5350.1640625,
+        "used_mib": {
+          "n": 151,
+          "min": 5332.9140625,
+          "median": 5332.9140625,
+          "max": 5350.1640625
+        },
+        "util_pct": {
+          "n": 151,
+          "min": 82.0,
+          "median": 97.0,
+          "max": 98.0
+        },
+        "sm_clock_mhz": {
+          "n": 151,
+          "min": 2220.0,
+          "median": 2400.0,
+          "max": 2550.0
+        },
+        "temp_c": {
+          "n": 151,
+          "min": 54.0,
+          "median": 56.0,
+          "max": 58.0
+        },
+        "power_w": {
+          "n": 151,
+          "min": 65.509,
+          "median": 73.844,
+          "max": 80.141
+        }
+      },
+      "summary": {
+        "ttft_ms": {
+          "n": 3,
+          "median": 93.55930000310764,
+          "mean": 88.99300000242268,
+          "std": 9.849205043801271,
+          "min": 77.68940000096336,
+          "max": 95.73030000319704,
+          "cv": 0.11067392989935326
+        },
+        "e2e_ms": {
+          "n": 3,
+          "median": 3088.3323999878485,
+          "mean": 3105.4323333276748,
+          "std": 37.89896843593951,
+          "min": 3079.096400004346,
+          "max": 3148.8681999908295,
+          "cv": 0.012204087665735185
+        },
+        "decode_ms": {
+          "n": 3,
+          "median": 3010.45209998847,
+          "mean": 3016.1092666579257,
+          "std": 33.95980612131237,
+          "min": 2985.3332999919076,
+          "max": 3052.542399993399,
+          "cv": 0.011259474746729706
+        },
+        "output_tokens": {
+          "n": 3,
+          "median": 256.0,
+          "mean": 256.0,
+          "std": 0.0,
+          "min": 256.0,
+          "max": 256.0,
+          "cv": 0.0
+        },
+        "prompt_tokens": {
+          "n": 3,
+          "median": 512.0,
+          "mean": 512.0,
+          "std": 0.0,
+          "min": 512.0,
+          "max": 512.0,
+          "cv": 0.0
+        },
+        "decode_tok_s_client": {
+          "n": 3,
+          "median": 84.70488535624821,
+          "mean": 84.55313554699995,
+          "std": 0.9494764501111471,
+          "min": 83.53692318919187,
+          "max": 85.4175980955598,
+          "cv": 0.0112293464218529
+        },
+        "decode_tok_s_server": {
+          "n": 3,
+          "median": 85.03246014518628,
+          "mean": 84.88125693487014,
+          "std": 0.9528037371830439,
+          "min": 83.8618925663639,
+          "max": 85.74941809306021,
+          "cv": 0.011225136992423846
+        },
+        "prefill_tok_s_server": {
+          "n": 3,
+          "median": 7775.24677296887,
+          "mean": 7704.257785476363,
+          "std": 305.976121587878,
+          "min": 7369.027058146228,
+          "max": 7968.499525313992,
+          "cv": 0.03971519776566759
+        }
+      }
+    },
+    {
+      "prompt": "p2048",
+      "target_tokens": 2048,
+      "text_sha256": "22f09af8315ab89efe254816b58678de7993c03a8990ffe5c20a9c55ecb66f3c",
+      "runs": [
+        {
+          "ttft_ms": 295.49179997411557,
+          "e2e_ms": 3418.986999982735,
+          "decode_ms": 3123.2514000148512,
+          "output_tokens": 256,
+          "prompt_tokens": 2048,
+          "decode_tok_s_client": 81.64568500594844,
+          "decode_tok_s_server": 81.9623581466902,
+          "prefill_tok_s_server": 7464.155289418249,
+          "server_prompt_ms": 274.378,
+          "server_predicted_ms": 3123.385,
+          "server_prompt_n": 2048,
+          "server_predicted_n": 256,
+          "text_head": " much of the ship's firepower as possible forward of the waterline . The magazine was located in the forward superstructure and was 1 @,@ 500 metres ( 1 @,@ 600 yd ) long and 1 @,@ 500 metres ( 1 @,@ 600 yd ) wide . The magazine was 1 @,@ 500 metres ( 1 @,@ 600 yd ) long and 1 @,@ 500 metres ( 1 @,@ 600 yd ) wide . The magazine was 1 @,@ 500 metres ( 1 @,@ 600 yd ) long and 1 @,@ 500 metres ( 1 @,"
+        },
+        {
+          "ttft_ms": 329.8400000203401,
+          "e2e_ms": 3506.4011000213213,
+          "decode_ms": 3176.322399987839,
+          "output_tokens": 256,
+          "prompt_tokens": 2048,
+          "decode_tok_s_client": 80.28152305980535,
+          "decode_tok_s_server": 80.59225231419394,
+          "prefill_tok_s_server": 7011.465526390567,
+          "server_prompt_ms": 292.093,
+          "server_predicted_ms": 3176.484,
+          "server_prompt_n": 2048,
+          "server_predicted_n": 256,
+          "text_head": " much of the ship's firepower as possible forward of the waterline . The magazine was located in the forward superstructure and was 1 @,@ 500 metres ( 1 @,@ 600 yd ) long and 1 @,@ 500 metres ( 1 @,@ 600 yd ) wide . The magazine was 1 @,@ 500 metres ( 1 @,@ 600 yd ) long and 1 @,@ 500 metres ( 1 @,@ 600 yd ) wide . The magazine was 1 @,@ 500 metres ( 1 @,@ 600 yd ) long and 1 @,@ 500 metres ( 1 @,"
+        },
+        {
+          "ttft_ms": 291.75669999676757,
+          "e2e_ms": 3438.287600001786,
+          "decode_ms": 3146.3199999998324,
+          "output_tokens": 256,
+          "prompt_tokens": 2048,
+          "decode_tok_s_client": 81.04706450711103,
+          "decode_tok_s_server": 81.36280149923675,
+          "prefill_tok_s_server": 7421.042714478281,
+          "server_prompt_ms": 275.972,
+          "server_predicted_ms": 3146.401,
+          "server_prompt_n": 2048,
+          "server_predicted_n": 256,
+          "text_head": " much of the ship's firepower as possible forward of the waterline . The magazine was located in the forward superstructure and was 1 @,@ 500 metres ( 1 @,@ 600 yd ) long and 1 @,@ 500 metres ( 1 @,@ 600 yd ) wide . The magazine was 1 @,@ 500 metres ( 1 @,@ 600 yd ) long and 1 @,@ 500 metres ( 1 @,@ 600 yd ) wide . The magazine was 1 @,@ 500 metres ( 1 @,@ 600 yd ) long and 1 @,@ 500 metres ( 1 @,"
+        }
+      ],
+      "gpu_state": {
+        "backend": "pynvml",
+        "peak_used_mib": 5332.9140625,
+        "used_mib": {
+          "n": 169,
+          "min": 5332.9140625,
+          "median": 5332.9140625,
+          "max": 5332.9140625
+        },
+        "util_pct": {
+          "n": 169,
+          "min": 94.0,
+          "median": 97.0,
+          "max": 100.0
+        },
+        "sm_clock_mhz": {
+          "n": 169,
+          "min": 2025.0,
+          "median": 2400.0,
+          "max": 2475.0
+        },
+        "temp_c": {
+          "n": 169,
+          "min": 57.0,
+          "median": 59.0,
+          "max": 59.0
+        },
+        "power_w": {
+          "n": 169,
+          "min": 63.53,
+          "median": 74.268,
+          "max": 81.301
+        }
+      },
+      "summary": {
+        "ttft_ms": {
+          "n": 3,
+          "median": 295.49179997411557,
+          "mean": 305.69616666374105,
+          "std": 20.992409576406747,
+          "min": 291.75669999676757,
+          "max": 329.8400000203401,
+          "cv": 0.06867083027409346
+        },
+        "e2e_ms": {
+          "n": 3,
+          "median": 3438.287600001786,
+          "mean": 3454.5585666686143,
+          "std": 45.922374596636054,
+          "min": 3418.986999982735,
+          "max": 3506.4011000213213,
+          "cv": 0.013293268506060113
+        },
+        "decode_ms": {
+          "n": 3,
+          "median": 3146.3199999998324,
+          "mean": 3148.6312666675076,
+          "std": 26.610885455768862,
+          "min": 3123.2514000148512,
+          "max": 3176.322399987839,
+          "cv": 0.008451572509452231
+        },
+        "output_tokens": {
+          "n": 3,
+          "median": 256.0,
+          "mean": 256.0,
+          "std": 0.0,
+          "min": 256.0,
+          "max": 256.0,
+          "cv": 0.0
+        },
+        "prompt_tokens": {
+          "n": 3,
+          "median": 2048.0,
+          "mean": 2048.0,
+          "std": 0.0,
+          "min": 2048.0,
+          "max": 2048.0,
+          "cv": 0.0
+        },
+        "decode_tok_s_client": {
+          "n": 3,
+          "median": 81.04706450711103,
+          "mean": 80.99142419095494,
+          "std": 0.6837809133141145,
+          "min": 80.28152305980535,
+          "max": 81.64568500594844,
+          "cv": 0.00844263352749486
+        },
+        "decode_tok_s_server": {
+          "n": 3,
+          "median": 81.36280149923675,
+          "mean": 81.30580398670696,
+          "std": 0.6868289709862331,
+          "min": 80.59225231419394,
+          "max": 81.9623581466902,
+          "cv": 0.008447477760610125
+        },
+        "prefill_tok_s_server": {
+          "n": 3,
+          "median": 7421.042714478281,
+          "mean": 7298.887843429032,
+          "std": 249.84668254413256,
+          "min": 7011.465526390567,
+          "max": 7464.155289418249,
+          "cv": 0.03423078801917226
+        }
+      }
+    },
+    {
+      "prompt": "p8192",
+      "target_tokens": 8192,
+      "text_sha256": "faed33764c3955630aa20fe7c140ec5820b4d3a93888db5e79823e4436219273",
+      "runs": [
+        {
+          "ttft_ms": 1609.1687000007369,
+          "e2e_ms": 5001.424999994924,
+          "decode_ms": 3391.8816999939736,
+          "output_tokens": 256,
+          "prompt_tokens": 8192,
+          "decode_tok_s_client": 75.17950876660971,
+          "decode_tok_s_server": 75.47283287573015,
+          "prefill_tok_s_server": 5210.092264170503,
+          "server_prompt_ms": 1572.333,
+          "server_predicted_ms": 3391.949,
+          "server_prompt_n": 8192,
+          "server_predicted_n": 256,
+          "text_head": " inches ( 110 mm ) of iron @-@ armor on the front of the ship , and the breech was not completely sealed . \n The ironclad era was also marked by the development of the torpedo . The torpedo was a relatively simple device , but it was a major change in naval warfare . The torpedo was a self-propelled explosive device that could be fired from a ship at a target . The torpedo was used to attack ships"
+        },
+        {
+          "ttft_ms": 1575.4419000004418,
+          "e2e_ms": 4939.846499997657,
+          "decode_ms": 3364.027100004023,
+          "output_tokens": 256,
+          "prompt_tokens": 8192,
+          "decode_tok_s_client": 75.8020052810202,
+          "decode_tok_s_server": 76.09628439083883,
+          "prefill_tok_s_server": 5301.246297637283,
+          "server_prompt_ms": 1545.297,
+          "server_predicted_ms": 3364.159,
+          "server_prompt_n": 8192,
+          "server_predicted_n": 256,
+          "text_head": " inches ( 110 mm ) of iron @-@ armor on the front of the ship , and the breech was not completely sealed . \n The ironclad era was also marked by the development of the torpedo . The torpedo was a relatively simple device , but it was a major change in naval warfare . The torpedo was a self-propelled explosive device that could be fired from a ship at a target . The torpedo was used to attack ships"
+        },
+        {
+          "ttft_ms": 1581.1949000053573,
+          "e2e_ms": 4958.771600009641,
+          "decode_ms": 3376.8579000025056,
+          "output_tokens": 256,
+          "prompt_tokens": 8192,
+          "decode_tok_s_client": 75.51398594528091,
+          "decode_tok_s_server": 75.8060762123494,
+          "prefill_tok_s_server": 5283.814769784474,
+          "server_prompt_ms": 1550.395,
+          "server_predicted_ms": 3377.038,
+          "server_prompt_n": 8192,
+          "server_predicted_n": 256,
+          "text_head": " inches ( 110 mm ) of iron @-@ armor on the front of the ship , and the breech was not completely sealed . \n The ironclad era was also marked by the development of the torpedo . The torpedo was a relatively simple device , but it was a major change in naval warfare . The torpedo was a self-propelled explosive device that could be fired from a ship at a target . The torpedo was used to attack ships"
+        }
+      ],
+      "gpu_state": {
+        "backend": "pynvml",
+        "peak_used_mib": 5332.9140625,
+        "used_mib": {
+          "n": 242,
+          "min": 5332.9140625,
+          "median": 5332.9140625,
+          "max": 5332.9140625
+        },
+        "util_pct": {
+          "n": 242,
+          "min": 64.0,
+          "median": 97.0,
+          "max": 100.0
+        },
+        "sm_clock_mhz": {
+          "n": 242,
+          "min": 1815.0,
+          "median": 2550.0,
+          "max": 2550.0
+        },
+        "temp_c": {
+          "n": 242,
+          "min": 57.0,
+          "median": 60.0,
+          "max": 64.0
+        },
+        "power_w": {
+          "n": 242,
+          "min": 52.862,
+          "median": 77.396,
+          "max": 78.815
+        }
+      },
+      "summary": {
+        "ttft_ms": {
+          "n": 3,
+          "median": 1581.1949000053573,
+          "mean": 1588.601833335512,
+          "std": 18.042207613897823,
+          "min": 1575.4419000004418,
+          "max": 1609.1687000007369,
+          "cv": 0.011357287417965175
+        },
+        "e2e_ms": {
+          "n": 3,
+          "median": 4958.771600009641,
+          "mean": 4966.681033334074,
+          "std": 31.541992123415568,
+          "min": 4939.846499997657,
+          "max": 5001.424999994924,
+          "cv": 0.006350718298944558
+        },
+        "decode_ms": {
+          "n": 3,
+          "median": 3376.8579000025056,
+          "mean": 3377.5889000001675,
+          "std": 13.94168052630227,
+          "min": 3364.027100004023,
+          "max": 3391.8816999939736,
+          "cv": 0.004127702020308504
+        },
+        "output_tokens": {
+          "n": 3,
+          "median": 256.0,
+          "mean": 256.0,
+          "std": 0.0,
+          "min": 256.0,
+          "max": 256.0,
+          "cv": 0.0
+        },
+        "prompt_tokens": {
+          "n": 3,
+          "median": 8192.0,
+          "mean": 8192.0,
+          "std": 0.0,
+          "min": 8192.0,
+          "max": 8192.0,
+          "cv": 0.0
+        },
+        "decode_tok_s_client": {
+          "n": 3,
+          "median": 75.51398594528091,
+          "mean": 75.49849999763694,
+          "std": 0.3115370580591092,
+          "min": 75.17950876660971,
+          "max": 75.8020052810202,
+          "cv": 0.004126400631388175
+        },
+        "decode_tok_s_server": {
+          "n": 3,
+          "median": 75.8060762123494,
+          "mean": 75.79173115963947,
+          "std": 0.3119732093077329,
+          "min": 75.47283287573015,
+          "max": 76.09628439083883,
+          "cv": 0.004116190572961402
+        },
+        "prefill_tok_s_server": {
+          "n": 3,
+          "median": 5283.814769784474,
+          "mean": 5265.051110530753,
+          "std": 48.38719495649664,
+          "min": 5210.092264170503,
+          "max": 5301.246297637283,
+          "cv": 0.009190261203678777
+        }
+      }
+    },
+    {
+      "prompt": "p16384",
+      "target_tokens": 16384,
+      "text_sha256": "8212112b925c097c3ac2492f5f56162530eda0172cefef94c02c4ff3704aec9a",
+      "runs": [
+        {
+          "ttft_ms": 4143.72269998421,
+          "e2e_ms": 8059.0993000078015,
+          "decode_ms": 3914.768800023012,
+          "output_tokens": 256,
+          "prompt_tokens": 16384,
+          "decode_tok_s_client": 65.13794633248867,
+          "decode_tok_s_server": 65.39238367755016,
+          "prefill_tok_s_server": 3992.1219916848663,
+          "server_prompt_ms": 4104.083,
+          "server_predicted_ms": 3914.829,
+          "server_prompt_n": 16384,
+          "server_predicted_n": 256,
+          "text_head": " knee injury . \n Amos was named as a first-team player for Manchester United in the 2007 â 08 season , making his debut on 18 August 2007 in a 2 â 1 defeat to West Ham United . He was named as a substitute in the 2008 â 09 season , but was not used in any matches until 2011 â 12 when he made his first-team debut in a 2 â 1 defeat to West Bromwich Albion . He was named as a substitute in "
+        },
+        {
+          "ttft_ms": 7364.59779998404,
+          "e2e_ms": 11210.543499997584,
+          "decode_ms": 3845.418500015512,
+          "output_tokens": 256,
+          "prompt_tokens": 16384,
+          "decode_tok_s_client": 66.31267832070068,
+          "decode_tok_s_server": 66.57020920728402,
+          "prefill_tok_s_server": 2266.610314986065,
+          "server_prompt_ms": 7228.415,
+          "server_predicted_ms": 3845.564,
+          "server_prompt_n": 16384,
+          "server_predicted_n": 256,
+          "text_head": " knee injury . \n Amos was named as a first-team player for Manchester United in the 2007 â 08 season , making his debut on 18 August 2007 in a 2 â 1 defeat to West Ham United . He was named as a substitute in the 2008 â 09 season , but was not used in any matches until 2011 â 12 when he made his first-team debut in a 2 â 1 defeat to West Bromwich Albion . He was named as a substitute in "
+        },
+        {
+          "ttft_ms": 4121.069300017552,
+          "e2e_ms": 7886.202900001081,
+          "decode_ms": 3764.5582999975886,
+          "output_tokens": 256,
+          "prompt_tokens": 16384,
+          "decode_tok_s_client": 67.73703039747407,
+          "decode_tok_s_server": 67.9992753827217,
+          "prefill_tok_s_server": 4017.72960513006,
+          "server_prompt_ms": 4077.925,
+          "server_predicted_ms": 3764.746,
+          "server_prompt_n": 16384,
+          "server_predicted_n": 256,
+          "text_head": " knee injury . \n Amos was named as a first-team player for Manchester United in the 2007 â 08 season , making his debut on 18 August 2007 in a 2 â 1 defeat to West Ham United . He was named as a substitute in the 2008 â 09 season , but was not used in any matches until 2011 â 12 when he made his first-team debut in a 2 â 1 defeat to West Bromwich Albion . He was named as a substitute in "
+        }
+      ],
+      "gpu_state": {
+        "backend": "pynvml",
+        "peak_used_mib": 5358.7890625,
+        "used_mib": {
+          "n": 386,
+          "min": 5332.9140625,
+          "median": 5333.0390625,
+          "max": 5358.7890625
+        },
+        "util_pct": {
+          "n": 386,
+          "min": 0.0,
+          "median": 97.0,
+          "max": 100.0
+        },
+        "sm_clock_mhz": {
+          "n": 386,
+          "min": 1710.0,
+          "median": 2085.0,
+          "max": 2550.0
+        },
+        "temp_c": {
+          "n": 386,
+          "min": 55.0,
+          "median": 61.0,
+          "max": 67.0
+        },
+        "power_w": {
+          "n": 386,
+          "min": 21.117,
+          "median": 58.978,
+          "max": 81.644
+        }
+      },
+      "summary": {
+        "ttft_ms": {
+          "n": 3,
+          "median": 4143.72269998421,
+          "mean": 5209.796599995268,
+          "std": 1866.146953682186,
+          "min": 4121.069300017552,
+          "max": 7364.59779998404,
+          "cv": 0.35819957993828033
+        },
+        "e2e_ms": {
+          "n": 3,
+          "median": 8059.0993000078015,
+          "mean": 9051.948566668822,
+          "std": 1871.3958309049085,
+          "min": 7886.202900001081,
+          "max": 11210.543499997584,
+          "cv": 0.20673955636422656
+        },
+        "decode_ms": {
+          "n": 3,
+          "median": 3845.418500015512,
+          "mean": 3841.581866678704,
+          "std": 75.17870972551171,
+          "min": 3764.5582999975886,
+          "max": 3914.768800023012,
+          "cv": 0.019569727350496
+        },
+        "output_tokens": {
+          "n": 3,
+          "median": 256.0,
+          "mean": 256.0,
+          "std": 0.0,
+          "min": 256.0,
+          "max": 256.0,
+          "cv": 0.0
+        },
+        "prompt_tokens": {
+          "n": 3,
+          "median": 16384.0,
+          "mean": 16384.0,
+          "std": 0.0,
+          "min": 16384.0,
+          "max": 16384.0,
+          "cv": 0.0
+        },
+        "decode_tok_s_client": {
+          "n": 3,
+          "median": 66.31267832070068,
+          "mean": 66.3958850168878,
+          "std": 1.3015383244196255,
+          "min": 65.13794633248867,
+          "max": 67.73703039747407,
+          "cv": 0.01960269562019663
+        },
+        "decode_tok_s_server": {
+          "n": 3,
+          "median": 66.57020920728402,
+          "mean": 66.65395608918529,
+          "std": 1.3054620813314324,
+          "min": 65.39238367755016,
+          "max": 67.9992753827217,
+          "cv": 0.01958566539673473
+        },
+        "prefill_tok_s_server": {
+          "n": 3,
+          "median": 3992.1219916848663,
+          "mean": 3425.4873039336635,
+          "std": 1003.6985822948935,
+          "min": 2266.610314986065,
+          "max": 4017.72960513006,
+          "cv": 0.2930089920760456
+        }
+      }
+    }
+  ],
+  "failures": []
+}
