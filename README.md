@@ -16,7 +16,7 @@ results/summary.md  汇总表（核心仓库 analyze.py 的副本）
 env.md         本机硬件/软件/模型版本与 SHA256 记录
 logs/PROGRESS.md  实验过程日志（每一步做了什么、发现、问题与处理）
 figures/       报告用图（与核心仓库 results/figures 同步）
-report/        最终报告：报告.pdf、报告.tex、答题框.md（学习通提交文本）
+report/        最终报告：report.md（course-report 排版源文件）、报告.pdf、答题框.md（学习通提交文本）
 ```
 
 ## 数据与模型来源（摘要）
