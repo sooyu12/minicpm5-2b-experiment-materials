@@ -3,9 +3,6 @@ title: MiniCPM5-2B 本地推理优化：量化、KV Cache 与连续批处理
 course: 《计算机组成与体系结构》课程项目报告
 author: 蒲思宇
 student_id: "2024141530125"
-cover_fields:
-  - 题目编号: "#__（题目一 · MiniCPM）"
-date: auto
 abstract: |
   本文以 2.5B 参数的开源模型 MiniCPM5-2B 为对象，在单台 8 GB 显存的 RTX 4060 Laptop 笔记本上，比较了 Hugging Face Transformers bf16 基线与 llama.cpp CUDA 下的推理优化效果。优化手段包括 GGUF 权重量化（F16 / Q8_0 / Q4_K_M）、FlashAttention、KV cache 量化（q8_0 / q4_0）和连续批处理。统一测法下，Q8_0 与 Q4_K_M 的单流 decode 吞吐分别为 81.0–84.6 和 121.3–130.4 tok/s，相对基线（21.8–27.1 tok/s）提升 3.1–3.7 倍和 4.8–5.6 倍；p2048 的 TTFT 从 1085.8 ms 降至 303.4 / 318.4 ms。F16 对照表明引擎切换与量化各贡献约一半的加速。WikiText-2 困惑度由 11.4382 变为 11.3669（Q8_0）和 11.8809（Q4_K_M）；KV cache 量化在 32K 上下文下节省 617 / 972 MiB 显存，PPL 变化为 +0.002% / +1.58%。连续批处理在 16 并发下将聚合吞吐提高到单流的 6.31 倍。结合 Roofline、有效带宽与 kernel launch 剖析，本文对各配置的收益来源与适用边界给出了定量解释。
 keywords: [MiniCPM5-2B, 大模型推理, 量化, KV cache, 连续批处理, Roofline]
